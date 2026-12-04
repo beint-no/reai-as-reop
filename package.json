@@ -22,7 +22,7 @@
     "sync:sdk": "node tools/sync-sdk.mjs"
   },
   "devDependencies": {
-    "wrangler": "4.169.1"
+    "wrangler": "4.170.0"
   },
   "overrides": {
     "sharp": "0.35.6",
