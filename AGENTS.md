@@ -1,28 +1,19 @@
-# ReAI Storefront
+# Reop (`reop.no`) — ReAI Open Source
 
-Standalone Cloudflare Worker storefront exported from `beint-no/reai-site-examples` (storefront).
+Public showcase repository for **Reop (ReAI Open Source)** — a Norwegian non-profit championing pragmatic open-source software, and a live example of the ReAI 1-repo + 1-Cloudflare-Worker site and app platform.
 
-## Local workflow & checks
+- Live URL: https://reop.no (EN) · https://reop.no/no/ (NB)
+- ReAI tenant: `1239` (Reai AS) · Site ID: `c122e8f5-ee9c-4edb-813d-eccb633fd5e6`
+- Live edge API demo: `GET https://reop.no/api/edge-info`
 
-Run `npm install` once and commit `package-lock.json` (use `npm ci` afterward). Copy `.dev.vars.example` to ignored `.dev.vars` for local development. Run `npm run check` before publishing (runs the pinned `reai-site-lint` Go binary via `tools/lint.mjs`, tests, and `wrangler deploy --dry-run`). Never edit `reai/sdk/` directly—upgrade with `npm run sync:sdk -- --version X.Y.Z`.
+## Local development & checks
 
-Use SDK primitives instead of ad-hoc boilerplate: `handlePublicAssetRoutes(request, env, routes)` for unauthenticated public assets before auth gates, and `<template>`, `el()`/`mount()`, `createElement()`, `textContent`, and `replaceChildren()` instead of `innerHTML`.
+```sh
+npm ci
+npm run check
+npm run dev
+```
 
-## ReAI APIs (Site API + Public API)
-
-`createReaiClients(env)` from `reai/sdk/index.mjs` shares `REAI_API_BASE_URL` (`https://app.reai.no`) across two strictly separated server-only tiers:
-
-- **Site API (`/site/v1/*`, `REAI_SITE_CREDENTIAL`)**: storefront catalog, collections, filters, live stock, checkout, newsletter, and analytics. Safe to cache catalog/site reads with `createIsolatedSiteCache` (never cache live availability).
-- **Public API (`/api/*`, `REAI_API_TOKEN`, optional)**: privileged tenant API for custom backend features (subscriptions, invoices, bookings, customer portals; see `https://app.reai.no/openapi/public/ui`). Provisioned with zero scopes by default on managed storefronts—grant only the scopes needed in ReAI Settings. Keep `REAI_API_TOKEN` strictly in the Worker, never cache `/api/*` in `caches.default`, and gate every Public API route behind Worker-side auth.
-
-## Launch checklist
-
-- Replace the Worker name in `wrangler.jsonc`, register active/preview domains on the Site in ReAI, and fill in merchant copy/policies in `src/store-content.js`.
-- Configure a Cloudflare Turnstile widget for newsletter/stock forms (`turnstileSiteKey` in `src/store-content.js` + Worker secret `TURNSTILE_SECRET_KEY`, plus optional `NEWSLETTER_RATE_LIMIT`).
-- Return redirects never prove payment or clear the cart; ReAI's order/payment state is authoritative.
-
-## Deploy & previews
-
-GitHub Actions workflows are manual-only; use `npm run deploy:local`, `npm run preview:deploy -- <name>`, and `npm run preview:remove -- <name>` (with `--dry-run` to verify) for normal work, or manually dispatch the PR preview workflow with the PR number (and again after closing the PR to clean up). Previews are always read-only and `noindex`.
-
-Guide: https://github.com/beint-no/reai-site-examples
+- `npm run check` runs `reai-site-lint` (`tools/lint.mjs`), syntax checks, unit tests (`src/worker.test.js` + `reai/` SDK tests), and `wrangler deploy --dry-run`.
+- Never edit vendored files under `reai/` directly — upgrade with `npm run sync:sdk -- --version X.Y.Z`.
+- After pushing to `main`, trigger a live deploy via `gh workflow run deploy.yml`, the **Deploy changes** button in ReAI, or `POST /api/sites/{siteId}/storefront/deploy`.
