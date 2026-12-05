@@ -62,3 +62,9 @@ test("serves robots.txt, sitemap.xml, and 404 for unknown routes", async () => {
   const missing = await worker.fetch(new Request("https://reop.no/does-not-exist"), mockEnv);
   assert.equal(missing.status, 404);
 });
+
+test("redirects www.reop.no to reop.no with 301", async () => {
+  const res = await worker.fetch(new Request("https://www.reop.no/no/?ref=test"), mockEnv);
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get("location"), "https://reop.no/no/?ref=test");
+});

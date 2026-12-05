@@ -1,4 +1,4 @@
-import { handlePublicAssetRoutes } from "../reai/sdk/index.mjs";
+import { handleCanonicalRedirect, handlePublicAssetRoutes } from "../reai/sdk/index.mjs";
 import { SDK_PACKAGE, SDK_VERSION } from "../reai/sdk/version.mjs";
 import { COPY, LIBRARIES, PLATFORM_PILLARS, REPO_URL, SITE_EXAMPLES, SITE_ORIGIN } from "./projects.js";
 
@@ -188,6 +188,12 @@ function renderPage(locale) {
 
 export default {
   async fetch(request, env) {
+    const canonicalHost = String(env?.REAI_CANONICAL_HOST || "reop.no").trim().toLowerCase();
+    if (canonicalHost && !canonicalHost.startsWith("www.")) {
+      const redirect = handleCanonicalRedirect(request, { canonicalHost });
+      if (redirect) return redirect;
+    }
+
     const assetResponse = await handlePublicAssetRoutes(request, env, PUBLIC_ASSETS);
     if (assetResponse) return assetResponse;
 
