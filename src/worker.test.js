@@ -45,7 +45,7 @@ test("serves live edge info JSON without exposing secrets", async () => {
   assert.ok(!text.includes("test-token"), "must never leak REAI_API_TOKEN");
   const data = JSON.parse(text);
   assert.equal(data.sdk.package, "@reai/site-sdk");
-  assert.equal(data.sdk.version, "2.0.1");
+  assert.equal(data.sdk.version, "2.1.0");
   assert.equal(data.bindings.siteCredentialConfigured, true);
   assert.equal(data.bindings.publicApiTokenConfigured, true);
 });
@@ -67,4 +67,20 @@ test("redirects www.reop.no to reop.no with 301", async () => {
   const res = await worker.fetch(new Request("https://www.reop.no/no/?ref=test"), mockEnv);
   assert.equal(res.status, 301);
   assert.equal(res.headers.get("location"), "https://reop.no/no/?ref=test");
+});
+
+test("supports edge search via /api/search and SSR /?q= with typo tolerance", async () => {
+  const apiRes = await worker.fetch(new Request("https://reop.no/api/search?q=postgreql"), mockEnv);
+  assert.equal(apiRes.status, 200);
+  const data = await apiRes.json();
+  const names = data.libraries.map((lib) => lib.name);
+  assert.ok(names.includes("Vev"), "expected Vev for typo query postgreql");
+  assert.ok(names.includes("Pgway"), "expected Pgway for typo query postgreql");
+
+  const ssrRes = await worker.fetch(new Request("https://reop.no/?q=kotlin"), mockEnv);
+  assert.equal(ssrRes.status, 200);
+  assert.equal(ssrRes.headers.get("x-robots-tag"), "noindex, nofollow");
+  const html = await ssrRes.text();
+  assert.match(html, /Thim/);
+  assert.doesNotMatch(html, /Lyn —/);
 });

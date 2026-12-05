@@ -404,3 +404,27 @@ a {
     display: none;
   }
 }
+
+.lib-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+  max-width: 520px;
+}
+
+.lib-search input[type="search"] {
+  flex: 1 1 240px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.empty-search {
+  color: var(--ink-muted);
+  margin: 0;
+}

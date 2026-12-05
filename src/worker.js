@@ -1,4 +1,4 @@
-import { handleCanonicalRedirect, handlePublicAssetRoutes } from "../reai/sdk/index.mjs";
+import { handleCanonicalRedirect, handlePublicAssetRoutes, searchItems } from "../reai/sdk/index.mjs";
 import { SDK_PACKAGE, SDK_VERSION } from "../reai/sdk/version.mjs";
 import { COPY, LIBRARIES, PLATFORM_PILLARS, REPO_URL, SITE_EXAMPLES, SITE_ORIGIN } from "./projects.js";
 
@@ -37,13 +37,45 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-function renderPage(locale) {
+function searchLibraries(query) {
+  const trimmed = String(query || "").trim();
+  if (!trimmed) return LIBRARIES;
+  return searchItems(LIBRARIES, trimmed, {
+    fields: (lib) => [
+      { text: lib.name, weight: 10 },
+      { text: lib.language, weight: 6 },
+      { text: lib.category, weight: 4 },
+      { text: lib.summary.en, weight: 3 },
+      { text: lib.summary.no, weight: 3 },
+    ],
+  }).items;
+}
+
+function searchExamples(query) {
+  const trimmed = String(query || "").trim();
+  if (!trimmed) return SITE_EXAMPLES;
+  return searchItems(SITE_EXAMPLES, trimmed, {
+    fields: (ex) => [
+      { text: ex.name, weight: 10 },
+      { text: ex.domain, weight: 8 },
+      { text: ex.kind.en, weight: 4 },
+      { text: ex.kind.no, weight: 4 },
+      { text: ex.summary.en, weight: 3 },
+      { text: ex.summary.no, weight: 3 },
+    ],
+  }).items;
+}
+
+function renderPage(locale, query = "") {
   const c = COPY[locale];
+  const trimmedQuery = String(query || "").trim();
+  const visibleLibraries = searchLibraries(trimmedQuery);
   const canonical = locale === "no" ? `${SITE_ORIGIN}/no/` : `${SITE_ORIGIN}/`;
   const altCanonical = locale === "no" ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/no/`;
 
-  const libraryCards = LIBRARIES.map(
-    (lib) => `
+  const libraryCards = visibleLibraries.length
+    ? visibleLibraries.map(
+        (lib) => `
       <article class="card" data-category="${escapeHtml(lib.category)}">
         <div class="card-top">
           <h3><a href="${escapeHtml(lib.repo)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lib.name)}</a></h3>
@@ -52,7 +84,8 @@ function renderPage(locale) {
         <p>${escapeHtml(lib.summary[locale])}</p>
         <a class="card-link" href="${escapeHtml(lib.repo)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lib.repo.replace("https://github.com/", ""))} &rarr;</a>
       </article>`,
-  ).join("");
+      ).join("")
+    : `<p class="empty-search">${escapeHtml(locale === "no" ? "Ingen biblioteker matchet søket." : "No libraries matched your search.")}</p>`;
 
   const exampleCards = SITE_EXAMPLES.map(
     (ex) => `
@@ -136,6 +169,11 @@ function renderPage(locale) {
             <button type="button" class="filter-btn" data-filter="standards">${escapeHtml(c.filterStandards)}</button>
           </div>
         </div>
+        <form class="lib-search" action="${locale === "no" ? "/no/#libraries" : "/#libraries"}" method="get" role="search">
+          <input type="search" name="q" value="${escapeHtml(trimmedQuery)}" placeholder="${escapeHtml(locale === "no" ? "Søk i biblioteker (f.eks. postgres, html, kotlin)…" : "Search libraries (e.g. postgres, html, kotlin)…")}" aria-label="${escapeHtml(locale === "no" ? "Søk i biblioteker" : "Search libraries")}" maxlength="120">
+          <button type="submit" class="btn btn-secondary">${escapeHtml(locale === "no" ? "Søk" : "Search")}</button>
+          ${trimmedQuery ? `<a class="btn btn-secondary" href="${locale === "no" ? "/no/#libraries" : "/#libraries"}">${escapeHtml(locale === "no" ? "Nullstill" : "Clear")}</a>` : ""}
+        </form>
         <div class="grid" id="library-grid">${libraryCards}</div>
       </div>
     </section>
@@ -205,21 +243,40 @@ export default {
     }
 
     if (path === "/" || path === "/index.html") {
-      return new Response(renderPage("en"), {
+      const q = url.searchParams.get("q") || "";
+      return new Response(renderPage("en", q), {
         status: 200,
         headers: securityHeaders("text/html; charset=utf-8", {
-          "cache-control": "public, max-age=300",
+          "cache-control": q ? "no-store" : "public, max-age=300",
+          ...(q ? { "x-robots-tag": "noindex, nofollow" } : {}),
         }),
       });
     }
 
     if (path === "/no" || path === "/no/" || path === "/no/index.html") {
-      return new Response(renderPage("no"), {
+      const q = url.searchParams.get("q") || "";
+      return new Response(renderPage("no", q), {
         status: 200,
         headers: securityHeaders("text/html; charset=utf-8", {
-          "cache-control": "public, max-age=300",
+          "cache-control": q ? "no-store" : "public, max-age=300",
+          ...(q ? { "x-robots-tag": "noindex, nofollow" } : {}),
         }),
       });
+    }
+
+    if (path === "/api/search") {
+      const q = url.searchParams.get("q") || "";
+      const libraries = searchLibraries(q);
+      const examples = searchExamples(q);
+      return new Response(
+        JSON.stringify({ query: q.trim(), libraries, examples }, null, 2) + "\n",
+        {
+          status: 200,
+          headers: securityHeaders("application/json; charset=utf-8", {
+            "cache-control": "no-store",
+          }),
+        },
+      );
     }
 
     if (path === "/api/edge-info") {
