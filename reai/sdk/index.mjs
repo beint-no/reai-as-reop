@@ -36,6 +36,15 @@ export { verifyTurnstileToken } from "./worker/turnstile.mjs";
 export { handleAnalyticsIngest } from "./worker/analytics.mjs";
 export { DEFAULT_STATIC_CSP, createStaticSiteWorker } from "./worker/static.mjs";
 export {
+  createStorefrontLoader,
+  extractAttribution,
+  loadVariantAvailability,
+  parseCheckoutLines,
+  readBoundedJson,
+  sanitizeAnalyticsBatch,
+  unwrapSiteDelivery,
+} from "./worker/storefront.mjs";
+export {
   foldNordicAscii,
   normalizeSearchText,
   searchCatalog,

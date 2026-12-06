@@ -45,7 +45,7 @@ test("serves live edge info JSON without exposing secrets", async () => {
   assert.ok(!text.includes("test-token"), "must never leak REAI_API_TOKEN");
   const data = JSON.parse(text);
   assert.equal(data.sdk.package, "@reai/site-sdk");
-  assert.equal(data.sdk.version, "2.1.0");
+  assert.equal(data.sdk.version, "2.2.0");
   assert.equal(data.bindings.siteCredentialConfigured, true);
   assert.equal(data.bindings.publicApiTokenConfigured, true);
 });
