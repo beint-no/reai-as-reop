@@ -5,7 +5,9 @@
  * verifies SHA-256 before extraction, and extracts cleanly into the target site directory.
  *
  * Usage:
- *   node tools/sync-sdk.mjs --version 1.1.0 --dir /path/to/site
+ *   node tools/sync-sdk.mjs [--version X.Y.Z] [--dir /path/to/site] [--repo owner/name]
+ *
+ * When `--version` is omitted, automatically resolves the latest `sdk-v*` GitHub Release.
  */
 
 import { execFileSync } from "node:child_process";
@@ -24,10 +26,44 @@ for (let i = 0; i < args.length; i++) {
   if (a === "--version" && args[i + 1]) version = /** @type {string} */ (args[++i]).replace(/^sdk-v|^v/, "");
   else if (a === "--dir" && args[i + 1]) targetDir = path.resolve(/** @type {string} */ (args[++i]));
   else if (a === "--repo" && args[i + 1]) repo = /** @type {string} */ (args[++i]);
+  else if (a === "-h" || a === "--help") {
+    process.stdout.write("Usage: node tools/sync-sdk.mjs [--version X.Y.Z] [--dir path] [--repo owner/name]\n");
+    process.exit(0);
+  }
+}
+
+/** @param {string} targetRepo */
+async function resolveLatestSdkVersion(targetRepo) {
+  /** @type {Record<string, string>} */
+  const headers = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "reai-sync-sdk",
+  };
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`https://api.github.com/repos/${targetRepo}/releases?per_page=30`, {
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to query latest sdk-v* release for ${targetRepo}: HTTP ${res.status} (pass --version X.Y.Z explicitly)`);
+  }
+  const releases = /** @type {Array<{ tag_name?: string, draft?: boolean, prerelease?: boolean }>} */ (await res.json());
+  const match = releases.find(
+    (r) => !r.draft && !r.prerelease && typeof r.tag_name === "string" && /^sdk-v\d+\.\d+\.\d+$/.test(r.tag_name),
+  );
+  if (!match?.tag_name) {
+    throw new Error(`No published sdk-v* release found in ${targetRepo} (pass --version X.Y.Z explicitly)`);
+  }
+  return match.tag_name.slice("sdk-v".length);
+}
+
+if (!version) {
+  version = await resolveLatestSdkVersion(repo);
 }
 
 if (!/^\d+\.\d+\.\d+$/.test(version)) {
-  process.stderr.write("Usage: node tools/sync-sdk.mjs --version X.Y.Z [--dir path] [--repo owner/name]\n");
+  process.stderr.write("Usage: node tools/sync-sdk.mjs [--version X.Y.Z] [--dir path] [--repo owner/name]\n");
   process.exit(2);
 }
 
