@@ -11,6 +11,9 @@ import {
   SDK_VERSION,
   applySecurityHeaders,
   assertSafeCheckoutUrl,
+  buildBreadcrumbJsonLd,
+  buildOrganizationJsonLd,
+  buildProductJsonLd,
   buildSitemapXml,
   clear,
   createIsolatedSiteCache,
@@ -40,6 +43,7 @@ import {
   parseCheckoutLines,
   rawHtml,
   readBoundedJson,
+  renderJsonLdScript,
   resolveReaiApiBaseUrl,
   sanitizeAnalyticsBatch,
   searchCatalog,
@@ -837,4 +841,64 @@ test("storefront worker helpers validate JSON/checkout/analytics, load availabil
   assert.equal(storefrontCalls, 2);
   assert.equal(etagSeen, '"v1"');
   assert.equal("mutated" in snap2, false, "cached snapshot must be structuredClone-isolated");
+});
+
+test("JSON-LD helpers build schema.org payloads and escape </script>", () => {
+  const org = buildOrganizationJsonLd({
+    name: "Nordic Coffee",
+    url: "https://nordic.no",
+    logo: "https://nordic.no/logo.png",
+    sameAs: ["https://instagram.com/nordic", "http://insecure.example"],
+    email: "hei@nordic.no",
+  });
+  assert.equal(org["@type"], "Organization");
+  assert.equal(org["logo"], "https://nordic.no/logo.png");
+  assert.deepEqual(org["sameAs"], ["https://instagram.com/nordic"]);
+
+  const crumbs = buildBreadcrumbJsonLd([
+    { name: "Hjem", url: "https://nordic.no/" },
+    { name: "Kaffe" },
+  ]);
+  assert.equal(crumbs["@type"], "BreadcrumbList");
+  assert.equal(/** @type {any[]} */ (crumbs["itemListElement"]).length, 2);
+  assert.equal(/** @type {any[]} */ (crumbs["itemListElement"])[1].position, 2);
+  assert.equal("item" in /** @type {any[]} */ (crumbs["itemListElement"])[1], false);
+
+  const single = buildProductJsonLd({
+    product: {
+      title: "Espresso </script><img src=x>",
+      description: "Rich roast",
+      images: [{ url: "https://cdn.reai.no/a.avif" }],
+      variants: [{ sku: "ESP-1", price: 199, outOfStock: false }],
+    },
+    site: { name: "Nordic Coffee", currency: "NOK" },
+    url: "https://nordic.no/products/espresso",
+  });
+  assert.equal(single["@type"], "Product");
+  assert.equal(single["sku"], "ESP-1");
+  assert.equal(/** @type {any} */ (single["offers"])["@type"], "Offer");
+  assert.equal(/** @type {any} */ (single["offers"]).price, "199.00");
+  assert.equal(/** @type {any} */ (single["offers"]).availability, "https://schema.org/InStock");
+
+  const multi = buildProductJsonLd({
+    product: {
+      title: "Bundle",
+      images: ["https://cdn.reai.no/1.avif", "https://cdn.reai.no/2.avif"],
+      variants: [
+        { price: 100, outOfStock: true },
+        { price: 250, outOfStock: true },
+      ],
+    },
+    currency: "NOK",
+    url: "https://nordic.no/products/bundle",
+  });
+  assert.equal(/** @type {any} */ (multi["offers"])["@type"], "AggregateOffer");
+  assert.equal(/** @type {any} */ (multi["offers"]).lowPrice, "100.00");
+  assert.equal(/** @type {any} */ (multi["offers"]).highPrice, "250.00");
+  assert.equal(/** @type {any} */ (multi["offers"]).availability, "https://schema.org/OutOfStock");
+
+  const rendered = html`<head>${renderJsonLdScript(single)}</head>`;
+  assert.match(rendered, /^<head><script type="application\/ld\+json">.*<\/script><\/head>$/);
+  assert.equal(rendered.includes("</script><img"), false);
+  assert.equal(rendered.includes("\\u003c/script\\u003e"), true);
 });
