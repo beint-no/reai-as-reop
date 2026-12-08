@@ -1,4 +1,4 @@
-import { handleCanonicalRedirect, handlePublicAssetRoutes, searchItems } from "../reai/sdk/index.mjs";
+import { finalizeResponse, handleCanonicalRedirect, handlePublicAssetRoutes, searchItems } from "../reai/sdk/index.mjs";
 import { SDK_PACKAGE, SDK_VERSION } from "../reai/sdk/version.mjs";
 import { COPY, LIBRARIES, PLATFORM_PILLARS, REPO_URL, SITE_EXAMPLES, SITE_ORIGIN } from "./projects.js";
 
@@ -224,8 +224,7 @@ function renderPage(locale, query = "") {
 </html>`;
 }
 
-export default {
-  async fetch(request, env) {
+async function handleRequest(request, env) {
     const canonicalHost = String(env?.REAI_CANONICAL_HOST || "reop.no").trim().toLowerCase();
     if (canonicalHost && !canonicalHost.startsWith("www.")) {
       const redirect = handleCanonicalRedirect(request, { canonicalHost });
@@ -334,5 +333,10 @@ export default {
         "cache-control": "no-store",
       }),
     });
+}
+
+export default {
+  async fetch(request, env) {
+    return finalizeResponse(await handleRequest(request, env), request);
   },
 };
