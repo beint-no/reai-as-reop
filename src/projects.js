@@ -80,25 +80,14 @@ export const LIBRARIES = [
     },
   },
   {
-    id: "reai-site-examples",
-    name: "ReAI Site SDK & Linter",
+    id: "reai-site",
+    name: "ReAI Site Platform",
     category: "platform",
     language: "JS · Go · Workers",
-    repo: "https://github.com/beint-no/reai-site-examples",
+    repo: "https://github.com/beint-no/reai-site",
     summary: {
-      en: "Shared @reai/site-sdk runtime helpers, zero-dependency Go reai-site-lint binary, reference demo store, and Site API guide.",
-      no: "Delt @reai/site-sdk, avhengighetsfri Go-linter (reai-site-lint), demobutikk og veiledning for ReAI Site API.",
-    },
-  },
-  {
-    id: "reai-storefront-starter",
-    name: "ReAI Site Starter",
-    category: "platform",
-    language: "Cloudflare Workers",
-    repo: "https://github.com/beint-no/reai-storefront-starter",
-    summary: {
-      en: "Reusable Cloudflare Worker template that powers every newly provisioned ReAI website, storefront, or custom tenant app.",
-      no: "Gjenbrukbar Cloudflare Worker-mal som driver alle nye ReAI-nettsider, nettbutikker og skreddersydde kundeapper.",
+      en: "Shared @reai/site-sdk runtime helpers, zero-dependency Go reai-site-lint binary, site templates (storefront, static, app), reference demo store, and Site API guide.",
+      no: "Delt @reai/site-sdk, avhengighetsfri Go-linter (reai-site-lint), nettsidemaler (storefront, static, app), demobutikk og veiledning for ReAI Site API.",
     },
   },
   {
