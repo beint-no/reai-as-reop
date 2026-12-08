@@ -19,10 +19,12 @@ import {
   createSiteApiClientFromEnv,
   createStaticSiteWorker,
   createStorefrontAnalytics,
+  createStorefrontLoader,
   deriveCacheScope,
   el,
   escapeHtml,
   escapeJsonLd,
+  extractAttribution,
   finalizeResponse,
   handleAnalyticsIngest,
   handleCanonicalRedirect,
@@ -33,9 +35,17 @@ import {
   isCheckoutEnabled,
   isSameOriginRequest,
   jsonResponse,
+  loadVariantAvailability,
   mount,
+  parseCheckoutLines,
   rawHtml,
+  readBoundedJson,
   resolveReaiApiBaseUrl,
+  sanitizeAnalyticsBatch,
+  searchCatalog,
+  searchItems,
+  tokenizeSearchQuery,
+  unwrapSiteDelivery,
   verifyTurnstileToken,
   verifyWebhookHmac,
   withAssetHeaders,
@@ -294,8 +304,8 @@ test("createStorefrontAnalytics respects GPC/DNT/preview hosts, captures UTMs + 
   assert.ok(checkoutPayload.analyticsSessionId);
   assert.equal(sent.length, 1);
   const firstEvent = /** @type {any} */ (sent[0]).events[0];
-  assert.equal(firstEvent.utm_source, "instagram");
-  assert.equal(firstEvent.utm_campaign, "winter");
+  assert.equal(firstEvent.utmSource, "instagram");
+  assert.equal(firstEvent.utmCampaign, "winter");
   assert.equal(firstEvent.referrerHost, "google.com");
 
   // Preview host & GPC must disable tracking completely.
@@ -424,6 +434,9 @@ test("createStaticSiteWorker handles www redirect, workers.dev robots, security 
   const hook = await worker.fetch(new Request("https://example.no/ping"), env, {});
   assert.equal(await hook.text(), "pong");
   assert.match(hook.headers.get("Strict-Transport-Security") || "", /max-age=31536000/);
+  assert.equal(hook.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(hook.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin");
+  assert.ok(hook.headers.get("Content-Security-Policy"));
 });
 
 test("finalizeResponse preserves custom headers while enforcing HSTS, baseline security headers, and workers.dev noindex", async () => {
@@ -648,4 +661,180 @@ test("browser-dom el(), mount(), and clear() build safe DOM trees without innerH
   } finally {
     /** @type {any} */ (globalThis).document = prevDoc;
   }
+});
+
+test("searchItems and searchCatalog support exact SKU, Nordic folding, compound words, and typo tolerance", () => {
+  assert.deepEqual(tokenizeSearchQuery("  Blå   termokopp!!  blå "), ["blå", "termokopp"]);
+
+  const products = [
+    {
+      id: "p1",
+      title: "Nord Tur Termokopp",
+      handle: "nord-tur",
+      brand: "Nord",
+      description: "Lekkasjesikker 500 ml flaske for tur.",
+      variants: [
+        { sku: "NORD-02", options: [{ name: "Farge", value: "Blå" }] },
+        { sku: "NORD-03", options: [{ name: "Farge", value: "Grønn" }] },
+      ],
+    },
+    {
+      id: "p2",
+      title: "Sørland Ølglass",
+      handle: "sorland-olglass",
+      brand: "Kyst",
+      description: "Klassisk glass til drikke.",
+      variants: [{ sku: "KYST-01", options: [{ name: "Størrelse", value: "400 ml" }] }],
+    },
+  ];
+  const collections = [{ title: "Friluftsliv", handle: "friluft", products: [{ id: "p1" }] }];
+
+  // Exact SKU ranks first
+  const skuHit = searchCatalog(products, "NORD-02", { collections });
+  assert.equal(skuHit.total, 1);
+  assert.equal(skuHit.items[0]?.id, "p1");
+
+  // Nordic ASCII folding ("bla" -> "blå", "olglass" -> "ølglass", "sorland" -> "sørland")
+  assert.equal(searchCatalog(products, "bla nord", { collections }).items[0]?.id, "p1");
+  assert.equal(searchCatalog(products, "sorland olglass", { collections }).items[0]?.id, "p2");
+
+  // Compound word & collection matching
+  assert.equal(searchCatalog(products, "termo kopp friluft", { collections }).items[0]?.id, "p1");
+
+  // Single-edit typo tolerance (transposition / missing middle letter)
+  assert.equal(searchCatalog(products, "temrokopp", { collections }).items[0]?.id, "p1");
+  assert.equal(searchCatalog(products, "temrokopp", { collections, typoTolerance: false }).total, 0);
+
+  // Generic searchItems for non-commerce pages/libraries (prefix + 1-edit typo)
+  const docs = [
+    { name: "Vev", text: "Compile-time SQL generator for PostgreSQL 19" },
+    { name: "Thim", text: "Static HTML template compiler for Kotlin" },
+  ];
+  const docHit = searchItems(docs, "postgreql", {
+    fields: (d) => [
+      { text: d.name, weight: 8 },
+      { text: d.text, weight: 2 },
+    ],
+  });
+  assert.equal(docHit.total, 1);
+  assert.equal(docHit.items[0]?.name, "Vev");
+});
+
+test("storefront worker helpers validate JSON/checkout/analytics, load availability in batches, and cache storefronts safely", async () => {
+  const validId = "10000000-0000-4000-8000-000000000001";
+  const sessionId = "10000000-0000-4000-8000-000000000002";
+
+  // readBoundedJson
+  assert.deepEqual(
+    await readBoundedJson(new Request("https://shop.no/", { method: "POST", body: JSON.stringify({ ok: 1 }) }), 64),
+    { ok: 1 },
+  );
+  assert.equal(
+    await readBoundedJson(new Request("https://shop.no/", { method: "POST", body: "x".repeat(100) }), 16),
+    null,
+  );
+  assert.equal(
+    await readBoundedJson(new Request("https://shop.no/", { method: "POST", body: "{invalid" }), 64),
+    null,
+  );
+
+  // parseCheckoutLines
+  assert.deepEqual(parseCheckoutLines({ lines: [{ variantId: validId, quantity: 2 }] }), [
+    { variantId: validId, quantity: 2 },
+  ]);
+  assert.equal(parseCheckoutLines({ lines: [] }), null);
+  assert.equal(parseCheckoutLines({ lines: [{ variantId: "bad", quantity: 1 }] }), null);
+  assert.equal(parseCheckoutLines({ lines: [{ variantId: validId, quantity: 99 }] }), null);
+
+  // extractAttribution & sanitizeAnalyticsBatch
+  assert.deepEqual(extractAttribution({ utmSource: " google ", utmCampaign: "", referrerHost: "example.no" }), {
+    utmSource: "google",
+    referrerHost: "example.no",
+  });
+  const sanitized = sanitizeAnalyticsBatch({
+    events: [
+      {
+        id: validId,
+        sessionId,
+        kind: "page_view",
+        path: "/products/mug",
+        utmSource: "newsletter",
+        quantity: 2,
+      },
+    ],
+    emailVisitTracking: true,
+  });
+  assert.equal(sanitized?.events.length, 1);
+  assert.equal(sanitized?.emailVisitTracking, true);
+  assert.equal(sanitizeAnalyticsBatch({ events: [{ id: validId, sessionId, kind: "page_view", path: "/bad?q=1" }] }), null);
+
+  // loadVariantAvailability + unwrapSiteDelivery
+  const products = [{ variants: [{ id: validId, outOfStock: false }] }];
+  const avail = await loadVariantAvailability(
+    {
+      async availabilities(ids) {
+        return {
+          response: new Response(JSON.stringify({ variants: ids.map((id) => ({ variantId: id, status: "OUT_OF_STOCK" })) }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        };
+      },
+    },
+    products,
+    { market: "no", locale: "nb" },
+  );
+  assert.equal(products[0]?.variants[0]?.outOfStock, true);
+  assert.deepEqual(avail.entries, [[validId, "OUT_OF_STOCK"]]);
+  await assert.rejects(
+    () => unwrapSiteDelivery({ response: new Response("fail", { status: 503 }) }),
+    (err) => err instanceof Error && /** @type {any} */ (err).status === 503,
+  );
+
+  // createStorefrontLoader with ETag 304 and structuredClone isolation
+  /** @type {Map<string, Response>} */
+  const backing = new Map();
+  const fakeCache = /** @type {Cache} */ (/** @type {unknown} */ ({
+    async match(req) {
+      const hit = backing.get(req.url);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(req, res) {
+      backing.set(req.url, res.clone());
+    },
+  }));
+  let etagSeen = null;
+  let storefrontCalls = 0;
+  const loader = createStorefrontLoader({
+    client: {
+      async site() {
+        return { response: new Response(JSON.stringify({ name: "Nord", markets: [{ handle: "no", defaultLocale: "nb" }] }), { status: 200 }) };
+      },
+      async storefront(_ctx, etag) {
+        storefrontCalls++;
+        etagSeen = etag ?? null;
+        if (etag === '"v1"') return { response: new Response(null, { status: 304 }) };
+        return {
+          response: new Response(JSON.stringify({ products: [{ id: "p1" }] }), {
+            status: 200,
+            headers: { ETag: '"v1"' },
+          }),
+        };
+      },
+    },
+    origin: "https://nord.no",
+    apiBaseUrl: "https://app.reai.no",
+    credential: "cred-1",
+    cache: fakeCache,
+    freshMs: 0,
+  });
+
+  const site = await loader.getSite();
+  assert.equal(site.name, "Nord");
+  const snap1 = await loader.getStorefront({ market: "no", locale: "nb" });
+  snap1.mutated = true;
+  const snap2 = await loader.getStorefront({ market: "no", locale: "nb" });
+  assert.equal(storefrontCalls, 2);
+  assert.equal(etagSeen, '"v1"');
+  assert.equal("mutated" in snap2, false, "cached snapshot must be structuredClone-isolated");
 });
