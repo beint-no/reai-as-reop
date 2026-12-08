@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { SDK_VERSION } from "../reai/sdk/index.mjs";
 import worker from "./worker.js";
 import { LIBRARIES, SITE_EXAMPLES } from "./projects.js";
 
@@ -45,7 +46,7 @@ test("serves live edge info JSON without exposing secrets", async () => {
   assert.ok(!text.includes("test-token"), "must never leak REAI_API_TOKEN");
   const data = JSON.parse(text);
   assert.equal(data.sdk.package, "@reai/site-sdk");
-  assert.equal(data.sdk.version, "2.2.0");
+  assert.equal(data.sdk.version, SDK_VERSION);
   assert.equal(data.bindings.siteCredentialConfigured, true);
   assert.equal(data.bindings.publicApiTokenConfigured, true);
 });
