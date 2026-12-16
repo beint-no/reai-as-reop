@@ -16,4 +16,4 @@ npm run dev
 
 - `npm run check` runs `reai-site-lint` (`tools/lint.mjs`), syntax checks, unit tests (`src/worker.test.js` + `reai/` SDK tests), and `wrangler deploy --dry-run`.
 - Never edit vendored files under `reai/` directly — upgrade with `npm run sync:sdk -- --version X.Y.Z`.
-- After pushing to `main`, trigger a live deploy via `gh workflow run deploy.yml`, the **Deploy changes** button in ReAI, or `POST /api/sites/{siteId}/storefront/deploy`.
+- Pushing to `main` builds the Worker and requests deployment through ReAI. To redeploy the same revision, use `gh workflow run deploy.yml`, the **Deploy changes** button in ReAI, or `POST /api/sites/{siteId}/storefront/deploy`.
