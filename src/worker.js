@@ -212,6 +212,7 @@ function renderPage(locale, query = "") {
     <div class="container footer-inner">
       <span>${escapeHtml(c.footerNote)}</span>
       <div class="footer-links">
+        <a href="mailto:post@reop.no">post@reop.no</a>
         <a href="https://reai.no" target="_blank" rel="noopener noreferrer">${escapeHtml(c.footerReai)}</a>
         <a href="https://github.com/beint-no" target="_blank" rel="noopener noreferrer">${escapeHtml(c.footerOrg)}</a>
         <a href="${escapeHtml(REPO_URL)}" target="_blank" rel="noopener noreferrer">beint-no/reai-as-reop</a>
