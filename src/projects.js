@@ -181,6 +181,37 @@ export const PLATFORM_PILLARS = [
   },
 ];
 
+export const MISSION_FACTS = [
+  {
+    title: { en: "100% non-commercial open source", no: "100 % ikke-kommersiell åpen kildekode" },
+    body: {
+      en: "REAI OPEN SOURCE exists solely to develop, maintain, document, and publish free open-source software and open standards under open licenses for public benefit — helping make software infrastructure simpler and more efficient for everyone.",
+      no: "REAI OPEN SOURCE har som eneste formål å utvikle, vedlikeholde, dokumentere og publisere gratis programvare med åpen kildekode og åpne standarder under åpne lisenser til nytte for allmennheten.",
+    },
+  },
+  {
+    title: { en: "Registered Norwegian non-profit", no: "Registrert norsk ideell forening" },
+    body: {
+      en: "Officially registered in Brønnøysundregistrene (Enhetsregisteret) as REAI OPEN SOURCE, org. no. 938 984 735 (legal form FLI — Forening/lag/innretning, institutional sector 7000 — Ideelle organisasjoner).",
+      no: "Offisielt registrert i Brønnøysundregistrene (Enhetsregisteret) som REAI OPEN SOURCE, org.nr. 938 984 735 (organisasjonsform FLI — Forening/lag/innretning, sektor 7000 — Ideelle organisasjoner).",
+    },
+  },
+  {
+    title: { en: "Self-owning & zero profit distribution", no: "Selveiende og uten utbytte" },
+    body: {
+      en: "Under our registered bylaws (vedtekter), no member or founder has any claim to the association's assets or surplus. Membership is open to anyone supporting our open-source mission (0 NOK annual fee).",
+      no: "Etter foreningens vedtekter har ingen medlemmer eller stiftere krav på foreningens formue eller overskudd. Medlemskap er åpent for alle som støtter formålet (0 kr i kontingent).",
+    },
+  },
+  {
+    title: { en: "Governance & public contact", no: "Styre og offentlig kontakt" },
+    body: {
+      en: "Led by Chair of the Board Greg Taube · Almeveien 28, 0855 Oslo, Norway · Official contact: post@reop.no · Public GitHub organizations: @reop-no and @beint-no.",
+      no: "Styreleder: Greg Taube · Almeveien 28, 0855 Oslo · Offisiell kontakt: post@reop.no · Offentlige GitHub-organisasjoner: @reop-no og @beint-no.",
+    },
+  },
+];
+
 export const COPY = {
   en: {
     lang: "en",
@@ -189,10 +220,14 @@ export const COPY = {
     title: "Reop — ReAI Open Source",
     description:
       "Reop (ReAI Open Source) is a Norwegian non-profit championing pragmatic, zero-bloat open-source software, and a live public example of the ReAI site and app platform.",
-    eyebrow: "ReAI Open Source · Non-profit",
+    eyebrow: "REAI OPEN SOURCE · Org. no. 938 984 735 · Non-profit association",
     heroTitle: "Pragmatic open source, built in the open.",
     heroLead:
-      "Reop champions small, strict, zero-bloat open-source software created around ReAI in Norway. This site itself runs on a single public GitHub repo and Cloudflare Worker provisioned through ReAI.",
+      "REAI OPEN SOURCE (Reop) is a registered Norwegian non-profit association dedicated solely to developing, maintaining, and publishing free open-source software and open standards for public benefit.",
+    sectionMissionTitle: "About REAI OPEN SOURCE",
+    sectionMissionLead:
+      "Independent, non-commercial Norwegian open-source association (Org. no. 938 984 735). Verified in Brønnøysundregistrene.",
+    brregLinkLabel: "Verify in Brønnøysundregistrene (938 984 735)",
     ctaRepos: "Explore libraries",
     ctaSource: "View this site's repo",
     sectionLibsTitle: "Open-source libraries & tools",
@@ -226,10 +261,14 @@ export const COPY = {
     title: "Reop — ReAI Open Source",
     description:
       "Reop (ReAI Open Source) er en norsk ideell satsing for pragmatisk åpen kildekode, og et åpent eksempel på ReAIs plattform for nettsider, nettbutikker og apper.",
-    eyebrow: "ReAI Open Source · Ideell satsing",
+    eyebrow: "REAI OPEN SOURCE · Org.nr. 938 984 735 · Ideell forening",
     heroTitle: "Pragmatisk åpen kildekode, bygget i det åpne.",
     heroLead:
-      "Reop fremmer små, strenge og effektive åpen kildekode-verktøy utviklet rundt ReAI i Norge. Denne nettsiden kjører selv på ett offentlig GitHub-repo og én Cloudflare Worker opprettet via ReAI.",
+      "REAI OPEN SOURCE (Reop) er en registrert norsk ideell forening som utelukkende utvikler, vedlikeholder og publiserer gratis programvare med åpen kildekode og åpne standarder til nytte for allmennheten.",
+    sectionMissionTitle: "Om REAI OPEN SOURCE",
+    sectionMissionLead:
+      "Uavhengig, ikke-kommersiell norsk ideell forening (Org.nr. 938 984 735). Registrert i Brønnøysundregistrene.",
+    brregLinkLabel: "Se oppføring i Brønnøysundregistrene (938 984 735)",
     ctaRepos: "Utforsk biblioteker",
     ctaSource: "Se koden til denne siden",
     sectionLibsTitle: "Åpen kildekode-biblioteker og verktøy",

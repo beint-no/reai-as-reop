@@ -1,6 +1,6 @@
 import { finalizeResponse, handleCanonicalRedirect, handlePublicAssetRoutes, searchItems } from "../reai/sdk/index.mjs";
 import { SDK_PACKAGE, SDK_VERSION } from "../reai/sdk/version.mjs";
-import { COPY, LIBRARIES, PLATFORM_PILLARS, REPO_URL, SITE_EXAMPLES, SITE_ORIGIN } from "./projects.js";
+import { COPY, LIBRARIES, MISSION_FACTS, PLATFORM_PILLARS, REPO_URL, SITE_EXAMPLES, SITE_ORIGIN } from "./projects.js";
 
 const PUBLIC_ASSETS = ["/styles.css", "/reop.js", "/favicon.svg"];
 
@@ -110,6 +110,14 @@ function renderPage(locale, query = "") {
       </article>`,
   ).join("");
 
+  const missionCards = MISSION_FACTS.map(
+    (fact) => `
+      <article class="pillar">
+        <h3>${escapeHtml(fact.title[locale])}</h3>
+        <p>${escapeHtml(fact.body[locale])}</p>
+      </article>`,
+  ).join("");
+
   return `<!doctype html>
 <html lang="${escapeHtml(c.lang)}">
 <head>
@@ -135,6 +143,7 @@ function renderPage(locale, query = "") {
       </a>
       <nav class="nav" aria-label="Main">
         <a href="#libraries">${escapeHtml(c.ctaRepos)}</a>
+        <a href="#mission">${escapeHtml(c.sectionMissionTitle)}</a>
         <a href="#examples">${escapeHtml(c.sectionExamplesTitle)}</a>
         <a href="#platform">${escapeHtml(c.sectionPlatformTitle)}</a>
         <a class="lang-switch" href="${escapeHtml(c.altLangHref)}">${escapeHtml(c.altLangLabel)}</a>
@@ -178,7 +187,15 @@ function renderPage(locale, query = "") {
       </div>
     </section>
 
-    <section id="examples" class="section section-alt">
+    <section id="mission" class="section section-alt">
+      <div class="container">
+        <h2>${escapeHtml(c.sectionMissionTitle)}</h2>
+        <p class="section-lead">${escapeHtml(c.sectionMissionLead)} <a href="https://virksomhet.brreg.no/nb/oppslag/enheter/938984735" target="_blank" rel="noopener noreferrer">${escapeHtml(c.brregLinkLabel)} &rarr;</a></p>
+        <div class="pillars">${missionCards}</div>
+      </div>
+    </section>
+
+    <section id="examples" class="section">
       <div class="container">
         <h2>${escapeHtml(c.sectionExamplesTitle)}</h2>
         <p class="section-lead">${escapeHtml(c.sectionExamplesLead)}</p>
@@ -213,7 +230,8 @@ function renderPage(locale, query = "") {
       <span>${escapeHtml(c.footerNote)}</span>
       <div class="footer-links">
         <a href="mailto:post@reop.no">post@reop.no</a>
-        <a href="https://reai.no" target="_blank" rel="noopener noreferrer">${escapeHtml(c.footerReai)}</a>
+        <a href="https://virksomhet.brreg.no/nb/oppslag/enheter/938984735" target="_blank" rel="noopener noreferrer">Brreg 938 984 735</a>
+        <a href="https://github.com/reop-no" target="_blank" rel="noopener noreferrer">GitHub @reop-no</a>
         <a href="https://github.com/beint-no" target="_blank" rel="noopener noreferrer">${escapeHtml(c.footerOrg)}</a>
         <a href="${escapeHtml(REPO_URL)}" target="_blank" rel="noopener noreferrer">beint-no/reai-as-reop</a>
       </div>
