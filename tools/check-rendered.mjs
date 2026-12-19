@@ -17,6 +17,8 @@ const publicDir = path.join(rootDir, "public");
 const ROUTES = [
   { path: "/", file: "index.html", status: 200, html: true },
   { path: "/no/", file: "no.html", status: 200, html: true },
+  { path: "/guides/compile-time-sql-safety/", file: "guide-en.html", status: 200, html: true },
+  { path: "/no/guider/open-accounting-standards-saft/", file: "guide-no.html", status: 200, html: true },
   { path: "/?q=kotlin", file: "search.html", status: 200, html: true },
   { path: "/does-not-exist", file: "404.html", status: 404, html: true },
   { path: "/robots.txt", status: 200, html: false },

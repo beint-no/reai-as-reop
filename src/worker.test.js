@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { SDK_VERSION } from "../reai/sdk/index.mjs";
 import worker from "./worker.js";
-import { LIBRARIES, SITE_EXAMPLES } from "./projects.js";
+import { GUIDES, LIBRARIES } from "./projects.js";
 
 const mockEnv = {
   REAI_API_BASE_URL: "https://app.reai.no",
@@ -13,28 +13,37 @@ const mockEnv = {
   },
 };
 
-test("renders English homepage with open-source libraries and site examples", async () => {
+test("renders English homepage with open-source libraries, guides, and nonprofit governance", async () => {
   const res = await worker.fetch(new Request("https://reop.no/"), mockEnv);
   assert.equal(res.status, 200);
   assert.match(res.headers.get("content-type") || "", /text\/html/);
   assert.equal(res.headers.get("x-frame-options"), "DENY");
   const html = await res.text();
-  assert.match(html, /Reop — ReAI Open Source/);
+  assert.match(html, /REAI OPEN SOURCE/);
+  assert.match(html, /938 984 735/);
   assert.match(html, /https:\/\/reop\.no\//);
   for (const lib of LIBRARIES) {
     assert.ok(html.includes(lib.name.replaceAll("&", "&amp;")), `missing library ${lib.name}`);
   }
-  for (const ex of SITE_EXAMPLES) {
-    assert.ok(html.includes(ex.domain), `missing example ${ex.domain}`);
+  for (const guide of GUIDES) {
+    assert.ok(html.includes(`/guides/${guide.slug}/`), `missing guide link ${guide.slug}`);
   }
 });
 
-test("renders Norwegian homepage at /no/", async () => {
+test("renders Norwegian homepage at /no/ and individual bilingual guide pages", async () => {
   const res = await worker.fetch(new Request("https://reop.no/no/"), mockEnv);
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /lang="nb"/);
   assert.match(html, /Pragmatisk åpen kildekode/);
+
+  const enGuide = await worker.fetch(new Request("https://reop.no/guides/compile-time-sql-safety/"), mockEnv);
+  assert.equal(enGuide.status, 200);
+  assert.match(await enGuide.text(), /Compile-Time SQL Verification/);
+
+  const noGuide = await worker.fetch(new Request("https://reop.no/no/guider/open-accounting-standards-saft/"), mockEnv);
+  assert.equal(noGuide.status, 200);
+  assert.match(await noGuide.text(), /SAF-T Extended/);
 });
 
 test("serves live edge info JSON without exposing secrets", async () => {
@@ -45,20 +54,24 @@ test("serves live edge info JSON without exposing secrets", async () => {
   assert.ok(!text.includes("test-cred"), "must never leak REAI_SITE_CREDENTIAL");
   assert.ok(!text.includes("test-token"), "must never leak REAI_API_TOKEN");
   const data = JSON.parse(text);
+  assert.equal(data.organizationNumber, "938984735");
   assert.equal(data.sdk.package, "@reai/site-sdk");
   assert.equal(data.sdk.version, SDK_VERSION);
   assert.equal(data.bindings.siteCredentialConfigured, true);
   assert.equal(data.bindings.publicApiTokenConfigured, true);
 });
 
-test("serves robots.txt, sitemap.xml, and 404 for unknown routes", async () => {
+test("serves robots.txt, sitemap.xml with guides, and 404 for unknown routes", async () => {
   const robots = await worker.fetch(new Request("https://reop.no/robots.txt"), mockEnv);
   assert.equal(robots.status, 200);
   assert.match(await robots.text(), /Sitemap: https:\/\/reop\.no\/sitemap\.xml/);
 
   const sitemap = await worker.fetch(new Request("https://reop.no/sitemap.xml"), mockEnv);
   assert.equal(sitemap.status, 200);
-  assert.match(await sitemap.text(), /https:\/\/reop\.no\/no\//);
+  const xml = await sitemap.text();
+  assert.match(xml, /https:\/\/reop\.no\/no\//);
+  assert.match(xml, /https:\/\/reop\.no\/guides\/compile-time-sql-safety\//);
+  assert.match(xml, /https:\/\/reop\.no\/no\/guider\/open-accounting-standards-saft\//);
 
   const missing = await worker.fetch(new Request("https://reop.no/does-not-exist"), mockEnv);
   assert.equal(missing.status, 404);

@@ -1,5 +1,9 @@
 export const REPO_URL = "https://github.com/beint-no/reai-as-reop";
+export const GITHUB_ORG_URL = "https://github.com/reop-no";
+export const BRREG_URL = "https://virksomhet.brreg.no/nb/oppslag/enheter/938984735";
 export const SITE_ORIGIN = "https://reop.no";
+export const ORG_NUMBER = "938 984 735";
+export const ORG_NUMBER_COMPACT = "938984735";
 
 export const LIBRARIES = [
   {
@@ -53,8 +57,8 @@ export const LIBRARIES = [
     language: "Java 26+ · PDF 2.0",
     repo: "https://github.com/beint-no/skald-pdf",
     summary: {
-      en: "Modern, modular PDF 2.0 generation and layout composition library for JDK 26+ designed for invoices, reports, and business documents.",
-      no: "Moderne, modulært bibliotek for generering og oppsett av PDF 2.0 for JDK 26+, laget for fakturaer, rapporter og dokumenter.",
+      en: "Modern, modular PDF 2.0 generation and layout composition library for JDK 26+ designed for structured reports and archival documents.",
+      no: "Moderne, modulært bibliotek for generering og oppsett av PDF 2.0 for JDK 26+, laget for strukturerte rapporter og arkivdokumenter.",
     },
   },
   {
@@ -72,142 +76,282 @@ export const LIBRARIES = [
     id: "saf-t-extended",
     name: "SAF-T Extended",
     category: "standards",
-    language: "XML · Accounting",
+    language: "XML · Open Standard",
     repo: "https://github.com/beint-no/saf-t-extended",
     summary: {
-      en: "Open export package profile extending Norwegian SAF-T XML with accounting attachments and non-posting business documents.",
-      no: "Åpen eksportprofil som utvider norsk SAF-T XML med regnskapsvedlegg og ikke-bokførte dokumenter.",
+      en: "Open export package profile extending Norwegian SAF-T XML with document attachments and verifiable non-posting audit records.",
+      no: "Åpen eksportprofil som utvider norsk SAF-T XML med dokumentvedlegg og etterprøvbare bilagsdata.",
     },
   },
   {
     id: "reai-site",
-    name: "ReAI Site Platform",
+    name: "ReAI Site SDK & Linter",
     category: "platform",
-    language: "JS · Go · Workers",
+    language: "JS · Go · Edge",
     repo: "https://github.com/beint-no/reai-site",
     summary: {
-      en: "Shared @reai/site-sdk runtime helpers, zero-dependency Go reai-site-lint binary, site templates (storefront, static, app), reference demo store, and Site API guide.",
-      no: "Delt @reai/site-sdk, avhengighetsfri Go-linter (reai-site-lint), nettsidemaler (storefront, static, app), demobutikk og veiledning for ReAI Site API.",
+      en: "Open-source edge runtime helpers, zero-dependency Go HTML/security linter, and minimal static/SSR templates for fast public web projects.",
+      no: "Åpne hjelpebiblioteker for edge-kjøretid, avhengighetsfri Go-linter for HTML og sikkerhet, og minimale maler for raske nettsteder.",
     },
   },
   {
     id: "reai-apps",
-    name: "ReAI Apps",
+    name: "Open Desktop Integrations",
     category: "platform",
-    language: "Desktop · Integrations",
+    language: "Desktop · OpenAPI",
     repo: "https://github.com/beint-no/reai-apps",
     summary: {
-      en: "Free, open-source integrations and native Mac/Windows applications built around ReAI's public OpenAPI.",
-      no: "Gratis, åpne integrasjoner og Mac-/Windows-apper bygget rundt ReAIs åpne API.",
+      en: "Free, open-source integrations and cross-platform desktop utilities built around open HTTP and OpenAPI specifications.",
+      no: "Gratis, åpne integrasjoner og skrivebordsverktøy bygget rundt åpne HTTP- og OpenAPI-spesifikasjoner.",
     },
   },
 ];
 
-export const SITE_EXAMPLES = [
+export const GUIDES = [
   {
-    name: "Reop (this site)",
-    domain: "reop.no",
-    url: "https://reop.no",
-    repo: REPO_URL,
-    kind: { en: "Non-profit & edge app showcase", no: "Ideell side & edge-demo" },
+    slug: "compile-time-sql-safety",
+    category: { en: "Database Engineering", no: "Databaseutvikling" },
+    readingTime: { en: "4 min read", no: "4 min lesetid" },
+    title: {
+      en: "Compile-Time SQL Verification & Multi-Tenant Safety",
+      no: "SQL-verifisering ved byggetid og sikker flerbrukermodell",
+    },
     summary: {
-      en: "Provisioned via 1-click .no domain + Cloudflare DNS + managed Worker repo, with a custom edge API route and bilingual SSR.",
-      no: "Opprettet med 1-klikks .no-domene, Cloudflare DNS og administrert Worker-repo, med eget edge-API og tospråklig SSR.",
+      en: "How validating SQL queries against real database migrations at build time eliminates runtime schema drift and cross-tenant data leaks.",
+      no: "Hvordan validering av SQL-spørringer mot ekte databasemigreringer ved byggetid fjerner skjemafeil og datalekkasjer mellom brukere.",
+    },
+    sections: {
+      en: [
+        {
+          heading: "Why runtime ORM checks fall short",
+          body: "In long-lived software systems, database schemas evolve faster than hand-written data access layers. When queries are only validated at runtime, renamed columns, type mismatches, and missing tenant filters often slip into production.",
+        },
+        {
+          heading: "Validating against real migrations during the build",
+          body: "Instead of mocking schemas, open-source tools like Vev and Pgway run your real PostgreSQL migrations during compilation, type-check every query directly against PostgreSQL, and generate plain, inspectable JDBC code with zero reflection overhead.",
+        },
+        {
+          heading: "Enforcing capability scopes statically",
+          body: "Multi-tenant applications should never rely on developers remembering a WHERE tenant_id = ? clause on every query. By encoding tenant and read/write capabilities into generated function signatures, missing isolation checks become immediate compiler errors.",
+        },
+      ],
+      no: [
+        {
+          heading: "Hvorfor kjøretidskontroll i ORM-er ikke er nok",
+          body: "I systemer som lever lenge endrer databaseskjemaet seg raskere enn håndskrevet datatilgang. Når spørringer først sjekkes under kjøring, slipper endrede kolonnenavn, typefeil og manglende tenant-filtre lettere gjennom til produksjon.",
+        },
+        {
+          heading: "Validering mot ekte migreringer ved kompilering",
+          body: "I stedet for å simulere skjemaer kjører åpne verktøy som Vev og Pgway de faktiske PostgreSQL-migreringene under bygging, typesjekker hver spørring direkte mot PostgreSQL og genererer ren JDBC-kode uten refleksjon.",
+        },
+        {
+          heading: "Statisk håndheving av tilgangsgrenser",
+          body: "Flerbrukersystemer bør aldri basere seg på at utviklere husker WHERE tenant_id = ? i hver spørring. Når tilgangsgrenser legges inn i de genererte funksjonssignaturene, blir manglende isolasjon en kompileringsfeil.",
+        },
+      ],
+    },
+    relatedRepos: ["vev", "pgway"],
+  },
+  {
+    slug: "open-accounting-standards-saft",
+    category: { en: "Open Standards", no: "Åpne standarder" },
+    readingTime: { en: "4 min read", no: "4 min lesetid" },
+    title: {
+      en: "Open Norwegian SAF-T XML & Portable Financial Archives",
+      no: "Åpen norsk SAF-T XML og flyttbare regnskapsarkiver",
+    },
+    summary: {
+      en: "Making financial and organizational records genuinely portable across software vendors using open, documented SAF-T XML extensions.",
+      no: "Slik gjør åpne, dokumenterte utvidelser av norsk SAF-T XML regnskapsdata og vedlegg reelt flyttbare mellom systemer.",
+    },
+    sections: {
+      en: [
+        {
+          heading: "Data portability as public digital infrastructure",
+          body: "Norway's Standard Audit File for Tax (SAF-T) enables organizations to export general ledger entries in a vendor-neutral XML format. However, real-world bookkeeping also relies on original vouchers, receipts, and supporting documents.",
+        },
+        {
+          heading: "Extending SAF-T openly without lock-in",
+          body: "The SAF-T Extended open specification documents a transparent archive structure pairing standard Norwegian SAF-T XML with deterministic attachment manifests and checksums, so nonprofits, auditors, and small organizations can migrate cleanly without proprietary formats.",
+        },
+        {
+          heading: "Open verification and archival longevity",
+          body: "Using standard XML schemas, PDF 2.0 generation (Skald PDF), and open validation rules ensures records remain readable and verifiable for the full statutory retention period regardless of which software produced them.",
+        },
+      ],
+      no: [
+        {
+          heading: "Dataportabilitet som felles digital infrastruktur",
+          body: "Norsk SAF-T (Standard Audit File for Tax) gjør det mulig for organisasjoner å eksportere hovedbok og posteringer i et leverandørnøytralt XML-format. I praksis krever fullstendig dokumentasjon også originale bilag og vedlegg.",
+        },
+        {
+          heading: "Åpen utvidelse uten innlåsing",
+          body: "Spesifikasjonen SAF-T Extended dokumenterer en åpen arkivstruktur som kombinerer standard norsk SAF-T XML med etterprøvbare vedleggslister og sjekksummer, slik at foreninger, revisorer og virksomheter kan flytte data fritt.",
+        },
+        {
+          heading: "Langsiktig lesbarhet og etterprøvbarhet",
+          body: "Ved å bygge på åpne XML-skjemaer, PDF 2.0 (Skald PDF) og åpne valideringsregler forblir arkiver lesbare og kontrollerbare gjennom hele oppbevaringstiden uavhengig av opprinnelig programvare.",
+        },
+      ],
+    },
+    relatedRepos: ["saf-t-extended", "skald-pdf"],
+  },
+  {
+    slug: "pragmatic-open-source-licensing",
+    category: { en: "Open Source Governance", no: "Åpen kildekode-styring" },
+    readingTime: { en: "3 min read", no: "3 min lesetid" },
+    title: {
+      en: "Pragmatic Open-Source Maintenance & Public-Benefit Licensing",
+      no: "Pragmatisk vedlikehold og åpne lisenser til allmenn nytte",
+    },
+    summary: {
+      en: "Practical principles for keeping open-source libraries small, dependency-light, clearly licensed, and sustainable for public benefit.",
+      no: "Praktiske prinsipper for å holde åpne biblioteker små, avhengighetsfrie, tydelig lisensiert og bærekraftige over tid.",
+    },
+    sections: {
+      en: [
+        {
+          heading: "Small scope beats sprawling frameworks",
+          body: "Every transitive dependency adds security risk, upgrade friction, and maintenance cost. Reop promotes focused, single-purpose libraries with minimal external dependencies so volunteer maintainers and organizations can audit and keep them healthy for years.",
+        },
+        {
+          heading: "Clear open licenses and public documentation",
+          body: "Software published by REAI OPEN SOURCE is released under standard open-source licenses with plain documentation, reproducible builds, and public issue trackers — never gated behind signups or proprietary clauses.",
+        },
+        {
+          heading: "Non-profit stewardship",
+          body: "Housing shared specifications and core libraries under a self-owning Norwegian non-profit association ensures that public-benefit tooling stays open, neutral, and focused on long-term engineering quality rather than short-term commercial cycles.",
+        },
+      ],
+      no: [
+        {
+          heading: "Smalt omfang slår tunge rammeverk",
+          body: "Hver ekstra avhengighet gir mer sikkerhetsrisiko, tyngre oppgraderinger og høyere vedlikeholdskostnad. Reop fremmer små, målrettede biblioteker med færrest mulig eksterne avhengigheter slik at de er enkle å revidere og vedlikeholde over år.",
+        },
+        {
+          heading: "Tydelige åpne lisenser og åpen dokumentasjon",
+          body: "Programvare publisert av REAI OPEN SOURCE gis ut under etablerte åpne lisenser med klar dokumentasjon, reproduserbare bygg og åpne saksloggere – helt uten innlogging eller lukkede vilkår.",
+        },
+        {
+          heading: "Ideell forvaltning",
+          body: "Når felles spesifikasjoner og grunnbiblioteker forvaltes av en selveiende norsk ideell forening, forblir verktøyene åpne, leverandørnøytrale og styrt etter langsiktig nytte for fellesskapet.",
+        },
+      ],
+    },
+    relatedRepos: ["thim", "riss", "glimt"],
+  },
+  {
+    slug: "zero-bloat-edge-architecture",
+    category: { en: "Web & Security", no: "Nett og sikkerhet" },
+    readingTime: { en: "3 min read", no: "3 min lesetid" },
+    title: {
+      en: "Zero-Bloat, Privacy-First Public Web Tools",
+      no: "Raske, personvernvennlige nettsider uten sporing og ballast",
+    },
+    summary: {
+      en: "How server-rendered HTML, strict Content Security Policies, and lightweight edge workers deliver accessible public sites without trackers.",
+      no: "Hvordan serverrendret HTML, streng Content Security Policy og lette edge-tjenester gir tilgjengelige nettsider helt uten sporing.",
+    },
+    sections: {
+      en: [
+        {
+          heading: "Accessible by default, even without heavy client JavaScript",
+          body: "Public-interest websites should load fast on every device and work cleanly with server-side rendering, semantic HTML, and progressive enhancement. Even search on this site works without client-side JavaScript via standard GET queries.",
+        },
+        {
+          heading: "Strict security headers and zero third-party tracking",
+          body: "Using a strict Content-Security-Policy (default-src 'self'), X-Frame-Options: DENY, and zero third-party analytics or ad scripts protects visitors' privacy while dramatically reducing page weight and energy usage.",
+        },
+        {
+          heading: "Automated offline verification before every release",
+          body: "Tools like our open-source Go linter verify rendered HTML accessibility, canonical metadata, security headers, and link integrity offline before deployment — preventing broken pages from reaching the public web.",
+        },
+      ],
+      no: [
+        {
+          heading: "Tilgjengelig som standard uten tung klientkode",
+          body: "Allmennyttige nettsider bør laste raskt på alle enheter med semantisk HTML og serverrendring. Selv søket på denne nettsiden fungerer helt uten JavaScript i nettleseren via vanlige GET-spørringer.",
+        },
+        {
+          heading: "Strenge sikkerhetshoder og null tredjepartssporing",
+          body: "En streng Content-Security-Policy (default-src 'self'), X-Frame-Options: DENY og fravær av sporingsskript beskytter brukernes personvern og reduserer både lastetid og ressursbruk.",
+        },
+        {
+          heading: "Automatisert kvalitetskontroll før publisering",
+          body: "Vår åpne Go-linter kontrollerer rendret HTML, sikkerhetshoder, kanoniske lenker og tilgjengelighet lokalt før hver publisering, slik at feil fanges opp før koden når brukerne.",
+        },
+      ],
+    },
+    relatedRepos: ["reai-site", "thim"],
+  },
+];
+
+export const MISSION_PILLARS = [
+  {
+    title: { en: "100% Non-Commercial Open Source", no: "100 % ikke-kommersiell åpen kildekode" },
+    body: {
+      en: "Our sole statutory purpose is to develop, maintain, document, and publish free open-source software and open standards for public benefit under open licenses.",
+      no: "Vårt eneste vedtektsfestede formål er å utvikle, vedlikeholde, dokumentere og publisere gratis programvare med åpen kildekode og åpne standarder til nytte for allmennheten.",
     },
   },
   {
-    name: "New Movements",
-    domain: "newmovements.com",
-    url: "https://newmovements.com",
-    repo: "https://github.com/beint-no/new-movements",
-    kind: { en: "Multilingual e-commerce", no: "Flerspråklig nettbutikk" },
-    summary: {
-      en: "International Norwegian footwear brand running multi-market pricing, localized checkout, and live stock on @reai/site-sdk.",
-      no: "Norsk skomerke med flere markeder, lokalisert utsjekk og sanntids lagerstatus på @reai/site-sdk.",
+    title: { en: "Efficiency Through Simplicity", no: "Effektivitet gjennom enkelhet" },
+    body: {
+      en: "We focus on compile-time safety, minimal dependencies, and open formats — helping developers and organizations run reliable software with far less waste and complexity.",
+      no: "Vi fokuserer på sikkerhet ved byggetid, minimale avhengigheter og åpne formater – slik at utviklere og organisasjoner kan drive pålitelig programvare med mindre kompleksitet.",
     },
   },
   {
-    name: "ModChronos",
-    domain: "modchronos.com",
-    url: "https://modchronos.com",
-    repo: "https://github.com/beint-no/evensensolution-as-modchronos",
-    kind: { en: "Custom storefront", no: "Skreddersydd nettbutikk" },
-    summary: {
-      en: "Bespoke watch storefront combining Cloudflare Workers edge rendering with ReAI inventory, shipping, and Adyen checkout.",
-      no: "Skreddersydd klokkebutikk som kombinerer Cloudflare Workers med ReAI lager, frakt og Adyen-betaling.",
+    title: { en: "Self-Owning & Zero Profit Distribution", no: "Selveiende og uten utbytte" },
+    body: {
+      en: "Under our registered bylaws (vedtekter), REAI OPEN SOURCE is an independent, self-owning association. No member or founder has any claim to assets or surplus.",
+      no: "Etter foreningens vedtekter er REAI OPEN SOURCE en uavhengig, selveiende forening. Ingen medlemmer eller stiftere har krav på foreningens formue eller overskudd.",
     },
   },
   {
-    name: "Tezzy",
-    domain: "tezzy.no",
-    url: "https://tezzy.no",
-    repo: "https://github.com/beint-no/tezzy-as-tezzy-no",
-    kind: { en: "Managed ReAI storefront", no: "Administrert ReAI-butikk" },
-    summary: {
-      en: "Public ReAI-managed storefront repository demonstrating standard catalog, collections, and Turnstile-protected forms.",
-      no: "Offentlig ReAI-administrert butikkrepo som viser katalog, kolleksjoner og Turnstile-beskyttede skjemaer.",
+    title: { en: "Open Access & Privacy-First", no: "Åpen tilgang og personvern først" },
+    body: {
+      en: "Every library, specification, and engineering guide we publish is free to read and use without accounts, paywalls, tracking cookies, or commercial advertising.",
+      no: "Alle biblioteker, spesifikasjoner og fagguider vi publiserer er gratis å lese og bruke uten konto, betalingsmur, sporingskapsler eller kommersiell reklame.",
     },
   },
 ];
 
-export const PLATFORM_PILLARS = [
+export const GOVERNANCE_FACTS = [
   {
-    title: { en: "1 repo + 1 Cloudflare Worker", no: "1 repo + 1 Cloudflare Worker" },
-    body: {
-      en: "Every site gets its own GitHub repository and dedicated edge Worker. Edit with AI agents (Claude Code, Codex, Antigravity) or directly in Git—no lock-in to rigid page builders.",
-      no: "Hver nettside får sitt eget GitHub-repo og en egen edge-Worker. Rediger med AI-agenter eller direkte i Git – uten innlåsing i stive sidebyggere.",
+    label: { en: "Registered Legal Name", no: "Registrert juridisk navn" },
+    value: { en: "REAI OPEN SOURCE", no: "REAI OPEN SOURCE" },
+  },
+  {
+    label: { en: "Norwegian Organization Number", no: "Organisasjonsnummer" },
+    value: { en: "938 984 735 (Brønnøysundregistrene · Enhetsregisteret)", no: "938 984 735 (Brønnøysundregistrene · Enhetsregisteret)" },
+  },
+  {
+    label: { en: "Legal Form & Sector", no: "Organisasjonsform og sektor" },
+    value: {
+      en: "FLI — Forening/lag/innretning · Institutional sector 7000 (Non-profit organizations)",
+      no: "FLI — Forening/lag/innretning · Sektor 7000 (Ideelle organisasjoner)",
     },
   },
   {
-    title: { en: "1-click .no domains & HTTPS", no: "1-klikks .no-domener og HTTPS" },
-    body: {
-      en: "Register a .no domain via Norid with automatic Cloudflare DNS, connect root or subdomains to any Worker in one click, and keep TLS and custom routes intact across deploys.",
-      no: "Registrer .no-domener direkte via Norid med automatisk Cloudflare DNS, koble domenet til Workeren med ett klikk og behold HTTPS ved hver publisering.",
+    label: { en: "Founded / Registered", no: "Stiftet / Registrert" },
+    value: {
+      en: "Founded 3 December 2026 · Registered 18 December 2026 · Frivillighetsregisteret filing submitted 19 December 2026",
+      no: "Stiftet 3. desember 2026 · Registrert 18. desember 2026 · Melding til Frivillighetsregisteret innsendt 19. desember 2026",
     },
   },
   {
-    title: { en: "Dual-API bindings for real apps", no: "Todelte API-koblinger for ekte apper" },
-    body: {
-      en: "Each Worker ships with REAI_SITE_CREDENTIAL for public storefront commerce plus a zero-scope REAI_API_TOKEN you can unlock per scope for member portals, CMS tools, bookings, or billing.",
-      no: "Hver Worker får REAI_SITE_CREDENTIAL for offentlig netthandel samt en REAI_API_TOKEN med null tilganger som du kan åpne per behov for portaler, CMS, booking eller fakturering.",
+    label: { en: "Board & Governance", no: "Styre og ledelse" },
+    value: {
+      en: "Chair of the Board: Greg Taube · Annual general meeting (årsmøte) is the highest authority · Dissolution assets reserved strictly for an equivalent non-profit purpose",
+      no: "Styreleder: Greg Taube · Årsmøtet er foreningens øverste organ · Ved oppløsning skal gjenværende midler gå til et nærliggende ideelt formål",
     },
   },
   {
-    title: { en: "Build anything you need", no: "Bygg akkurat det du trenger" },
-    body: {
-      en: "E-commerce storefront, non-profit site, customer portal, internal tool, or bespoke CMS—all backed by real Norwegian accounting, invoicing, and payments.",
-      no: "Nettbutikk, ideell organisasjon, kundeportal, internt verktøy eller eget CMS – alt koblet direkte mot ekte regnskap, fakturering og betaling.",
-    },
-  },
-];
-
-export const MISSION_FACTS = [
-  {
-    title: { en: "100% non-commercial open source", no: "100 % ikke-kommersiell åpen kildekode" },
-    body: {
-      en: "REAI OPEN SOURCE exists solely to develop, maintain, document, and publish free open-source software and open standards under open licenses for public benefit — helping make software infrastructure simpler and more efficient for everyone.",
-      no: "REAI OPEN SOURCE har som eneste formål å utvikle, vedlikeholde, dokumentere og publisere gratis programvare med åpen kildekode og åpne standarder under åpne lisenser til nytte for allmennheten.",
-    },
-  },
-  {
-    title: { en: "Registered Norwegian non-profit", no: "Registrert norsk ideell forening" },
-    body: {
-      en: "Officially registered in Brønnøysundregistrene (Enhetsregisteret) as REAI OPEN SOURCE, org. no. 938 984 735 (legal form FLI — Forening/lag/innretning, institutional sector 7000 — Ideelle organisasjoner).",
-      no: "Offisielt registrert i Brønnøysundregistrene (Enhetsregisteret) som REAI OPEN SOURCE, org.nr. 938 984 735 (organisasjonsform FLI — Forening/lag/innretning, sektor 7000 — Ideelle organisasjoner).",
-    },
-  },
-  {
-    title: { en: "Self-owning & zero profit distribution", no: "Selveiende og uten utbytte" },
-    body: {
-      en: "Under our registered bylaws (vedtekter), no member or founder has any claim to the association's assets or surplus. Membership is open to anyone supporting our open-source mission (0 NOK annual fee).",
-      no: "Etter foreningens vedtekter har ingen medlemmer eller stiftere krav på foreningens formue eller overskudd. Medlemskap er åpent for alle som støtter formålet (0 kr i kontingent).",
-    },
-  },
-  {
-    title: { en: "Governance & public contact", no: "Styre og offentlig kontakt" },
-    body: {
-      en: "Led by Chair of the Board Greg Taube · Almeveien 28, 0855 Oslo, Norway · Official contact: post@reop.no · Public GitHub organizations: @reop-no and @beint-no.",
-      no: "Styreleder: Greg Taube · Almeveien 28, 0855 Oslo · Offisiell kontakt: post@reop.no · Offentlige GitHub-organisasjoner: @reop-no og @beint-no.",
+    label: { en: "Membership & Contact", no: "Medlemskap og kontakt" },
+    value: {
+      en: "Open to individuals & organizations supporting our mission (0 NOK annual fee) · Almeveien 28, 0855 Oslo, Norway · post@reop.no",
+      no: "Åpent for personer og virksomheter som støtter formålet (0 kr/år) · Almeveien 28, 0855 Oslo · post@reop.no",
     },
   },
 ];
@@ -217,82 +361,104 @@ export const COPY = {
     lang: "en",
     altLangLabel: "Norsk",
     altLangHref: "/no/",
-    title: "Reop — ReAI Open Source",
+    title: "Reop — REAI OPEN SOURCE (Non-Profit Association)",
     description:
-      "Reop (ReAI Open Source) is a Norwegian non-profit championing pragmatic, zero-bloat open-source software, and a live public example of the ReAI site and app platform.",
-    eyebrow: "REAI OPEN SOURCE · Org. no. 938 984 735 · Non-profit association",
-    heroTitle: "Pragmatic open source, built in the open.",
+      "REAI OPEN SOURCE (Org. no. 938 984 735) is a registered Norwegian non-profit association developing and publishing free, pragmatic open-source software, open standards, and engineering guides for public benefit.",
+    eyebrow: "Norwegian Non-Profit Association · Org. no. 938 984 735",
+    heroTitle: "Pragmatic open source for public benefit.",
     heroLead:
-      "REAI OPEN SOURCE (Reop) is a registered Norwegian non-profit association dedicated solely to developing, maintaining, and publishing free open-source software and open standards for public benefit.",
-    sectionMissionTitle: "About REAI OPEN SOURCE",
-    sectionMissionLead:
-      "Independent, non-commercial Norwegian open-source association (Org. no. 938 984 735). Verified in Brønnøysundregistrene.",
-    brregLinkLabel: "Verify in Brønnøysundregistrene (938 984 735)",
-    ctaRepos: "Explore libraries",
-    ctaSource: "View this site's repo",
-    sectionLibsTitle: "Open-source libraries & tools",
+      "REAI OPEN SOURCE (Reop) is an independent, non-commercial Norwegian association dedicated solely to developing, documenting, and publishing free, zero-bloat open-source software and open standards under open licenses.",
+    ctaRepos: "Explore projects",
+    ctaGuides: "Free engineering guides",
+    ctaGithub: "GitHub @reop-no",
+    stats: [
+      { value: String(LIBRARIES.length), label: "Open-source projects" },
+      { value: String(GUIDES.length), label: "Free public guides" },
+      { value: "0 NOK", label: "Membership & access" },
+      { value: "938 984 735", label: "Brreg org. number" },
+    ],
+    navProjects: "Projects",
+    navGuides: "Guides",
+    navMission: "Mission",
+    navGovernance: "Governance",
+    sectionLibsTitle: "Open-source libraries & open standards",
     sectionLibsLead:
-      "Compile-time verification, modern JDK & PostgreSQL foundations, and zero-dependency edge tooling built for real production systems.",
+      "Compile-time verification, modern JVM & PostgreSQL tooling, open Norwegian accounting standards, and zero-dependency utilities built in the open.",
     filterAll: "All",
     filterJvm: "JVM & PostgreSQL",
-    filterPlatform: "Site platform & apps",
-    filterStandards: "Open standards",
-    sectionExamplesTitle: "Live public site examples",
-    sectionExamplesLead:
-      "Every site below is backed by its own GitHub repository and Cloudflare Worker—from multilingual e-commerce to this non-profit showcase.",
-    visitSite: "Visit site",
-    viewCode: "Source code",
-    sectionPlatformTitle: "One Worker, anything you want",
-    sectionPlatformLead:
-      "ReAI's site platform pairs a dedicated Cloudflare Worker and GitHub repository with ReAI's commerce and accounting APIs so teams and AI agents can ship storefronts, CMSes, or custom apps in minutes.",
-    sectionLiveTitle: "Live Cloudflare Worker probe",
+    filterPlatform: "Web & Desktop",
+    filterStandards: "Open Standards",
+    sectionGuidesTitle: "Free open-source engineering guides",
+    sectionGuidesLead:
+      "Evergreen, vendor-neutral technical resources published freely for developers, maintainers, and organizations — no signup or account required.",
+    readGuide: "Read guide",
+    backHome: "Back to all resources",
+    relatedProjects: "Related open-source repositories",
+    sectionMissionTitle: "Our non-profit mission",
+    sectionMissionLead:
+      "We build public-benefit software infrastructure so teams and communities everywhere can run simpler, safer, and more efficient systems.",
+    sectionGovernanceTitle: "Governance, transparency & public registration",
+    sectionGovernanceLead:
+      "REAI OPEN SOURCE is a registered non-commercial Norwegian association (Forening/lag/innretning). All registration details can be verified publicly.",
+    brregLinkLabel: "Verify in Brønnøysundregistrene (938 984 735)",
+    sectionLiveTitle: "Open-source edge architecture reference",
     sectionLiveLead:
-      "Served directly from this site's own Worker route (/api/edge-info) using @reai/site-sdk.",
-    probeButton: "Refresh live edge response",
+      "This site itself is an open-source, privacy-first reference worker with zero tracking cookies and strict security headers. Inspect its live metadata via /api/edge-info.",
+    probeButton: "Inspect /api/edge-info",
     probeLoading: "Querying /api/edge-info…",
-    footerNote: "Reop — REAI OPEN SOURCE (Org. no. 938 984 735) · Non-profit association · Almeveien 28, 0855 Oslo, Norway",
-    footerReai: "ReAI",
+    footerNote: "REAI OPEN SOURCE (Reop) · Org. no. 938 984 735 · Non-profit association · Almeveien 28, 0855 Oslo, Norway",
     footerOrg: "GitHub @beint-no",
   },
   no: {
     lang: "nb",
     altLangLabel: "English",
     altLangHref: "/",
-    title: "Reop — ReAI Open Source",
+    title: "Reop — REAI OPEN SOURCE (Ideell forening)",
     description:
-      "Reop (ReAI Open Source) er en norsk ideell satsing for pragmatisk åpen kildekode, og et åpent eksempel på ReAIs plattform for nettsider, nettbutikker og apper.",
-    eyebrow: "REAI OPEN SOURCE · Org.nr. 938 984 735 · Ideell forening",
-    heroTitle: "Pragmatisk åpen kildekode, bygget i det åpne.",
+      "REAI OPEN SOURCE (Org.nr. 938 984 735) er en registrert norsk ideell forening som utvikler og publiserer gratis, pragmatisk åpen kildekode, åpne standarder og fagguider til nytte for allmennheten.",
+    eyebrow: "Norsk ideell forening · Org.nr. 938 984 735",
+    heroTitle: "Pragmatisk åpen kildekode til nytte for allmennheten.",
     heroLead:
-      "REAI OPEN SOURCE (Reop) er en registrert norsk ideell forening som utelukkende utvikler, vedlikeholder og publiserer gratis programvare med åpen kildekode og åpne standarder til nytte for allmennheten.",
-    sectionMissionTitle: "Om REAI OPEN SOURCE",
-    sectionMissionLead:
-      "Uavhengig, ikke-kommersiell norsk ideell forening (Org.nr. 938 984 735). Registrert i Brønnøysundregistrene.",
-    brregLinkLabel: "Se oppføring i Brønnøysundregistrene (938 984 735)",
-    ctaRepos: "Utforsk biblioteker",
-    ctaSource: "Se koden til denne siden",
-    sectionLibsTitle: "Åpen kildekode-biblioteker og verktøy",
+      "REAI OPEN SOURCE (Reop) er en uavhengig, ikke-kommersiell norsk forening som utelukkende utvikler, dokumenterer og publiserer gratis, effektiv programvare med åpen kildekode og åpne standarder under åpne lisenser.",
+    ctaRepos: "Utforsk prosjekter",
+    ctaGuides: "Gratis fagguider",
+    ctaGithub: "GitHub @reop-no",
+    stats: [
+      { value: String(LIBRARIES.length), label: "Åpne prosjekter" },
+      { value: String(GUIDES.length), label: "Gratis fagguider" },
+      { value: "0 kr", label: "Kontingent og tilgang" },
+      { value: "938 984 735", label: "Org.nr. i Brreg" },
+    ],
+    navProjects: "Prosjekter",
+    navGuides: "Guider",
+    navMission: "Formål",
+    navGovernance: "Åpenhet",
+    sectionLibsTitle: "Åpen kildekode-biblioteker og standarder",
     sectionLibsLead:
-      "Verifisering ved byggetid, moderne JDK- og PostgreSQL-grunnmur og avhengighetsfrie verktøy bygget for reell produksjon.",
+      "Verifisering ved byggetid, moderne JVM- og PostgreSQL-verktøy, åpne norske regnskapsstandarder og avhengighetsfrie verktøy utviklet i det åpne.",
     filterAll: "Alle",
     filterJvm: "JVM og PostgreSQL",
-    filterPlatform: "Nettsideplattform og apper",
+    filterPlatform: "Nett og verktøy",
     filterStandards: "Åpne standarder",
-    sectionExamplesTitle: "Åpne nettside-eksempler i produksjon",
-    sectionExamplesLead:
-      "Hver nettside nedenfor kjører fra sitt eget GitHub-repo og sin egen Cloudflare Worker – fra flerspråklige nettbutikker til denne ideelle siden.",
-    visitSite: "Besøk siden",
-    viewCode: "Kildekode",
-    sectionPlatformTitle: "Én Worker – bygg akkurat det du vil",
-    sectionPlatformLead:
-      "ReAIs nettsideplattform kombinerer et eget GitHub-repo og en dedikert Cloudflare Worker med ReAIs API-er for handel og regnskap, slik at folk og AI-agenter kan lansere nettbutikk, CMS eller egne apper på minutter.",
-    sectionLiveTitle: "Direkte test av Cloudflare Workeren",
+    sectionGuidesTitle: "Gratis fagguider om åpen kildekode",
+    sectionGuidesLead:
+      "Leverandørnøytrale, åpne fagressurser for utviklere, bidragsytere og organisasjoner – helt uten innlogging eller registrering.",
+    readGuide: "Les guide",
+    backHome: "Tilbake til oversikten",
+    relatedProjects: "Relaterte åpne prosjekter",
+    sectionMissionTitle: "Vårt ideelle formål",
+    sectionMissionLead:
+      "Vi bygger allmennyttig programvareinfrastruktur slik at utviklere og organisasjoner kan kjøre enklere, tryggere og mer effektive systemer.",
+    sectionGovernanceTitle: "Styring, åpenhet og offentlig registrering",
+    sectionGovernanceLead:
+      "REAI OPEN SOURCE er en registrert, ikke-kommersiell norsk forening (Forening/lag/innretning). Alle registeropplysninger kan kontrolleres offentlig.",
+    brregLinkLabel: "Kontroller i Brønnøysundregistrene (938 984 735)",
+    sectionLiveTitle: "Åpen referansearkitektur på edge",
     sectionLiveLead:
-      "Leveres direkte fra denne sidens egen Worker-rute (/api/edge-info) med @reai/site-sdk.",
-    probeButton: "Oppdater direkte edge-svar",
+      "Denne nettsiden er selv en åpen, personvernvennlig referanseimplementasjon helt uten sporingskapsler og med strenge sikkerhetshoder. Inspiser direkte via /api/edge-info.",
+    probeButton: "Inspiser /api/edge-info",
     probeLoading: "Henter /api/edge-info…",
-    footerNote: "Reop — REAI OPEN SOURCE (Org.nr. 938 984 735) · Ideell forening · Almeveien 28, 0855 Oslo",
-    footerReai: "ReAI",
+    footerNote: "REAI OPEN SOURCE (Reop) · Org.nr. 938 984 735 · Ideell forening · Almeveien 28, 0855 Oslo",
     footerOrg: "GitHub @beint-no",
   },
 };
