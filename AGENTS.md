@@ -9,7 +9,7 @@ Public showcase repository for **Reop (ReAI Open Source)** — a Norwegian non-p
 ## Local development & checks
 
 ```sh
-npm ci
+npm install --global wrangler@latest   # once per machine
 npm run check
 npm run dev
 ```
