@@ -10,7 +10,6 @@ This repository is also a live public example of the **ReAI site & app platform*
 ## Run locally
 
 ```sh
-npm ci
 npm run check
 npm run dev
 ```
