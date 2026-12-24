@@ -1,7 +1,9 @@
-name: Build storefront
+name: Deploy
+# A push goes live. A pull request gets its own URL and leaves the live site alone.
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
   repository_dispatch:
     types: [storefront-build]
@@ -9,47 +11,8 @@ permissions:
   contents: read
   id-token: write
 concurrency:
-  group: build-storefront
+  group: deploy-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
-    runs-on: "ubuntu-latest"
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26.15.1'
-          package-manager-cache: false
-      - run: npm install --global npm@12.2.3
-      - run: npm ci
-      - name: Build Worker and assets
-        env:
-          ASSETS_DIRECTORY: "./public"
-        run: |
-          npx wrangler deploy --dry-run --outdir "$RUNNER_TEMP/storefront/worker"
-          cp -R "$ASSETS_DIRECTORY" "$RUNNER_TEMP/storefront/assets"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: storefront
-          path: ${{ runner.temp }}/storefront
-          if-no-files-found: error
-          retention-days: 7
-      - name: Request deployment
-        env:
-          DEPLOYMENT_URL: "https://app.reai.no/online-store/deployment/request"
-        run: |
-          node --input-type=module <<'JS'
-          const tokenResponse = await fetch(process.env.ACTIONS_ID_TOKEN_REQUEST_URL + '&audience=reai-storefront', {
-            headers: { Authorization: 'Bearer ' + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }
-          });
-          if (!tokenResponse.ok) throw new Error('GitHub identity token request failed');
-          const { value } = await tokenResponse.json();
-          console.log('::add-mask::' + value);
-          const response = await fetch(process.env.DEPLOYMENT_URL, {
-            method: 'POST', headers: { Authorization: 'Bearer ' + value }
-          });
-          if (!response.ok) throw new Error('Deployment request failed: ' + response.status);
-          JS
+  deploy:
+    uses: beint-no/reai-site/.github/workflows/build-storefront.yml@24704aa7d69d3a24062d2d95ddcc3d65cc6ebb83

@@ -467,6 +467,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site/v1/customer/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the signed-in customer's own prices
+         * @description Returns the published variants in the customer's price list when the list is in the market currency, otherwise an empty list. Show these prices over the shared catalog, which holds the price of every other variant. They apply even when the market is cheaper. Subscription plans that use the product price cost the same. Forward X-Customer-Session to cart quotes and checkout sessions so the cart charges these prices. Requires a session from an email link; a session from an order number gets an empty list. Never cache the response across customers.
+         */
+        get: operations["siteCustomerApi_listPrices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/site/v1/customer/returns": {
         parameters: {
             query?: never;
@@ -817,7 +837,11 @@ export interface components {
             discountCode?: string | null;
             lines: components["schemas"]["SiteCartQuoteLineDto"][];
             locale: string;
+            /** @description Gross amount charged every subscriptionIntervalMonths for the subscription lines, before discounts. Null when the cart holds no subscription. */
+            renewalGross?: number | null;
             requiresShipping: boolean;
+            /** Format: int32 */
+            subscriptionIntervalMonths?: number | null;
             subtotal: number;
             total: number;
         };
@@ -827,6 +851,10 @@ export interface components {
             /** Format: int32 */
             quantity: number;
             requiresShipping: boolean;
+            /** Format: int32 */
+            subscriptionIntervalMonths?: number | null;
+            /** Format: uuid */
+            subscriptionPlanId?: string | null;
             subtotal: number;
             total: number;
             unitPrice: number;
@@ -920,6 +948,7 @@ export interface components {
             marketHandle: string;
             paymentUrl: string;
             phase: string;
+            renewalGross?: number | null;
             returnUrl: string;
             /** Format: int32 */
             revision: number;
@@ -931,6 +960,8 @@ export interface components {
             shippingMethods: components["schemas"]["SiteCheckoutDeliveryMethodDto"][];
             shippingName?: string | null;
             shippingRequired: boolean;
+            /** Format: int32 */
+            subscriptionIntervalMonths?: number | null;
             subtotal: number;
             total: number;
             vat: number;
@@ -946,12 +977,21 @@ export interface components {
             options: components["schemas"]["SiteVariantOption"][];
             /** Format: int32 */
             quantity: number;
+            /** Format: int32 */
+            subscriptionIntervalMonths?: number | null;
+            /** Format: uuid */
+            subscriptionPlanId?: string | null;
             title: string;
             variantId: string;
         };
         SiteCheckoutLineReq: {
             /** Format: int32 */
             quantity: number;
+            /**
+             * Format: uuid
+             * @description To subscribe, send the ID of one of this variant’s subscriptionPlans in the selected market. Omit it to buy once.
+             */
+            subscriptionPlanId?: string | null;
             /** Format: uuid */
             variantId: string;
         };
@@ -1020,7 +1060,11 @@ export interface components {
             marketHandle: string;
             /** Format: uuid */
             marketId: string;
+            /** @description Gross amount of each future charge in the checkout currency. Excludes shipping and one-time items. Null for an ordinary purchase. */
+            renewalGross?: number | null;
             requiresShipping: boolean;
+            /** Format: int32 */
+            subscriptionIntervalMonths?: number | null;
             total: components["schemas"]["SiteCheckoutTotalRes"];
         };
         SiteCheckoutStatusDto: {
@@ -1028,6 +1072,8 @@ export interface components {
             orderNumber?: string | null;
             payment?: string | null;
             phase: string;
+            /** @description Null for ordinary checkout. For recurring checkout, true only after the ReAI contract was created. Does not indicate current access or future payment status. */
+            subscriptionCreated?: boolean | null;
         };
         SiteCheckoutTotalRes: {
             gross: number;
@@ -1157,6 +1203,26 @@ export interface components {
             /** Format: int32 */
             nextOffset?: number | null;
             orders: components["schemas"]["SiteCustomerOrderRes"][];
+        };
+        SiteCustomerPriceRes: {
+            /** @description Price before the reduction, including VAT, or null. Show this instead of the compareAtPrice in the catalog. */
+            compareAtPrice?: number | null;
+            /** @description Unit price including VAT, comparable to the variant price in the catalog. */
+            price: number;
+            /** @description Unit price excluding VAT. */
+            priceExcludingVat: number;
+            productHandle: string;
+            /**
+             * Format: uuid
+             * @description Published Site variant UUID.
+             */
+            variantId: string;
+            vatRate: number;
+        };
+        SiteCustomerPricesRes: {
+            currency: components["schemas"]["CurrencyCode"];
+            market: string;
+            prices: components["schemas"]["SiteCustomerPriceRes"][];
         };
         SiteCustomerProfileRes: {
             email: string;
@@ -1314,7 +1380,13 @@ export interface components {
             /** Format: uuid */
             id: string;
             modelName?: string | null;
+            oneTimePurchaseAllowed: boolean;
             price: number;
+            /**
+             * Format: int32
+             * @description Set when price is charged every this many months because the product is only sold as a subscription. Null for a one-time price.
+             */
+            priceIntervalMonths?: number | null;
             title: string;
         };
         SiteDeliveryCollectionRes: {
@@ -1382,6 +1454,12 @@ export interface components {
             description?: string | null;
             /** @description Sanitized HTML body fragment for product or collection content. Plain descriptions are escaped and line breaks are preserved. Supports paragraphs, headings, lists, emphasis, links and simple tables; scripts, styles and event handlers are removed. Insert only into an HTML body container, never an attribute or script. */
             descriptionHtml?: string | null;
+            giftCard: boolean;
+            /**
+             * Format: int32
+             * @description Show before purchase for gift cards. Calendar months from issue, valid through the anniversary date in Europe/Oslo. Null for no configured expiry or a regular product.
+             */
+            giftCardValidityMonths?: number | null;
             handle: string;
             /** Format: uuid */
             id: string;
@@ -1392,6 +1470,8 @@ export interface components {
             marketId: string;
             /** @description Name of the model or product line without brand, type or colour, e.g. Vortex for Vortex leggings. */
             modelName?: string | null;
+            /** @description When false, checkout requires a subscriptionPlanId from the selected variant. */
+            oneTimePurchaseAllowed: boolean;
             productType?: string | null;
             seoDescription?: string | null;
             seoTitle: string;
@@ -1423,6 +1503,8 @@ export interface components {
             images: components["schemas"]["ProductImage"][];
             /** @description Name of the model or product line without brand, type or colour, e.g. Vortex for Vortex leggings. */
             modelName?: string | null;
+            /** @description When false, checkout requires a subscriptionPlanId from the selected variant. */
+            oneTimePurchaseAllowed: boolean;
             productType?: string | null;
             seoDescription?: string | null;
             seoTitle: string;
@@ -1468,6 +1550,8 @@ export interface components {
             /** @description Whether this variant requires physical fulfillment. False does not imply a download or automatic delivery. */
             requiresShipping: boolean;
             sku: string;
+            /** @description Plans a shopper can subscribe to in this market. Empty when the variant is only sold once. */
+            subscriptionPlans: components["schemas"]["SiteSubscriptionPlanRes"][];
             vatRate: number;
         };
         SiteMarketingContextDto: {
@@ -1571,6 +1655,14 @@ export interface components {
             /** Format: uuid */
             marketId: string;
             products: components["schemas"]["SiteDeliveryProductRes"][];
+        };
+        SiteSubscriptionPlanRes: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            intervalMonths: number;
+            /** @description Gross variant price per billing interval in the selected market currency, before checkout discounts. */
+            price: number;
         };
         SiteVariantAvailabilityRes: {
             /**
@@ -1845,7 +1937,10 @@ export interface operations {
                 locale?: string | null;
                 market?: string | null;
             };
-            header?: never;
+            header?: {
+                /** @description Token of a signed-in customer. A session from an email link gets the prices in that customer's price list, and the order belongs to the customer. Other sessions get the market prices. An expired session returns 401. */
+                "X-Customer-Session"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -2027,6 +2122,8 @@ export interface operations {
             };
             header: {
                 "Idempotency-Key": string;
+                /** @description Token of a signed-in customer. A session from an email link gets the prices in that customer's price list, and the order belongs to the customer. Other sessions get the market prices. An expired session returns 401. */
+                "X-Customer-Session"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -3487,6 +3584,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteCustomerOrdersRes"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    siteCustomerApi_listPrices: {
+        parameters: {
+            query?: {
+                locale?: string | null;
+                market?: string | null;
+            };
+            header?: {
+                "X-Customer-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteCustomerPricesRes"];
                 };
             };
             /** @description Bad request */
