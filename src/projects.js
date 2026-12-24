@@ -11,7 +11,7 @@ export const LIBRARIES = [
     name: "Vev",
     category: "jvm",
     language: "Kotlin · PostgreSQL",
-    repo: "https://github.com/beint-no/vev",
+    repo: "https://github.com/beint-no/smie/tree/main/vev",
     summary: {
       en: "Kotlin-first, tenant-scoped PostgreSQL queries validated against real migrations at build time with generated JDBC and compile-time capability scopes.",
       no: "Kotlin-først, tenant-sikrede PostgreSQL-spørringer validert mot ekte migreringer ved kompilering, med generert JDBC og statiske tilgangsgrenser.",
@@ -22,7 +22,7 @@ export const LIBRARIES = [
     name: "Thim",
     category: "jvm",
     language: "Kotlin · Java · HTML",
-    repo: "https://github.com/beint-no/thim",
+    repo: "https://github.com/beint-no/smie/tree/main/thim",
     summary: {
       en: "Strict Thymeleaf-compatible AOT template compiler for Kotlin and Java with bi-directional CSS, ID, and translation usage verification.",
       no: "Streng Thymeleaf-kompatibel AOT-malkompilator for Kotlin og Java med toveis kontroll av CSS, ID-er og oversettelser ved byggetid.",
@@ -33,7 +33,7 @@ export const LIBRARIES = [
     name: "Riss",
     category: "jvm",
     language: "Kotlin · OpenAPI 3.1",
-    repo: "https://github.com/beint-no/riss",
+    repo: "https://github.com/beint-no/smie/tree/main/riss",
     summary: {
       en: "Compile-time OpenAPI 3.1 specification generation and API linting for Spring MVC without runtime reflection overhead.",
       no: "Kompileringstids generering og linting av OpenAPI 3.1-spesifikasjoner for Spring MVC uten kjøretidsrefleksjon.",
@@ -43,11 +43,11 @@ export const LIBRARIES = [
     id: "pgway",
     name: "Pgway",
     category: "jvm",
-    language: "Kotlin · PostgreSQL 19",
-    repo: "https://github.com/beint-no/pgway",
+    language: "Kotlin · PostgreSQL",
+    repo: "https://github.com/beint-no/smie/tree/main/pgway",
     summary: {
-      en: "Modern PostgreSQL 19+ schema migrations built for JDK 27 with clean transactional semantics and zero legacy baggage.",
-      no: "Moderne PostgreSQL 19+-skjemamigreringer bygget for JDK 27 med tydelige transaksjoner og uten gammel arv.",
+      en: "Modern PostgreSQL schema migrations with clean transactional semantics and zero legacy baggage.",
+      no: "Moderne PostgreSQL-skjemamigreringer med tydelige transaksjoner og uten gammel arv.",
     },
   },
   {
