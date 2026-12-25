@@ -15,4 +15,4 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
-    uses: beint-no/reai-site/.github/workflows/build-storefront.yml@47ccd607cbf1d39513191c3cc3debca0a1b42604
+    uses: beint-no/reai-site/.github/workflows/build-storefront.yml@7c10c676e845799d8ad4c68f58b603197195c256
