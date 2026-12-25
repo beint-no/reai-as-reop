@@ -1,4 +1,4 @@
-import { finalizeResponse, handleCanonicalRedirect, handlePublicAssetRoutes, searchItems } from "../reai/sdk/index.mjs";
+import { finalizeResponse, handleCanonicalRedirect, handlePublicAssetRoutes, searchItems, withLinkPrefetch } from "../reai/sdk/index.mjs";
 import { SDK_PACKAGE, SDK_VERSION } from "../reai/sdk/version.mjs";
 import {
   BRREG_URL,
@@ -519,8 +519,8 @@ async function handleRequest(request, env) {
   });
 }
 
-export default {
+export default withLinkPrefetch({
   async fetch(request, env) {
     return finalizeResponse(await handleRequest(request, env), request);
   },
-};
+});
