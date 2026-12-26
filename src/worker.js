@@ -1,4 +1,4 @@
-import { finalizeResponse, handleCanonicalRedirect, handlePublicAssetRoutes, searchItems, withLinkPrefetch } from "../reai/sdk/index.mjs";
+import { finalizeResponse, handleCanonicalRedirect, handlePublicAssetRoutes, handleWorkersDevRobots, searchItems, withLinkPrefetch } from "../reai/sdk/index.mjs";
 import { SDK_PACKAGE, SDK_VERSION } from "../reai/sdk/version.mjs";
 import {
   BRREG_URL,
@@ -521,6 +521,8 @@ async function handleRequest(request, env) {
 
 export default withLinkPrefetch({
   async fetch(request, env) {
+    const workersRobots = handleWorkersDevRobots(request);
+    if (workersRobots) return workersRobots;
     return finalizeResponse(await handleRequest(request, env), request);
   },
 });
