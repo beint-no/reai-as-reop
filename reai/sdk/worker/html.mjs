@@ -27,12 +27,14 @@ const RAW_HTML_BRAND = Symbol("reai.rawHtml");
 
 /**
  * Mark an already-escaped HTML fragment so `html\`...\`` interpolates it verbatim.
+ * Also works in a plain template string.
  * Never pass untrusted user/API input directly to `rawHtml()`.
  * @param {string} markup
- * @returns {{ [RAW_HTML_BRAND]: true, value: string }}
+ * @returns {{ [RAW_HTML_BRAND]: true, value: string, toString: () => string }}
  */
 export function rawHtml(markup) {
-  return { [RAW_HTML_BRAND]: true, value: String(markup ?? "") };
+  const value = String(markup ?? "");
+  return { [RAW_HTML_BRAND]: true, value, toString: () => value };
 }
 
 /**
@@ -92,4 +94,17 @@ export function buildSitemapXml(entries) {
     rows.push(`  <url><loc>${escapeHtml(loc)}</loc>${modTag}</url>`);
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`;
+}
+
+/**
+ * Address of a link preview image (`og:image`) that every app can show. LinkedIn, Slack and others do not
+ * show AVIF, so a ReAI product image is swapped for its JPEG version. Other addresses are returned as they are.
+ * @param {string | null | undefined} url
+ * @returns {string}
+ */
+export function shareImageUrl(url) {
+  return String(url || "").replace(
+    /^(https:\/\/[^/?#]+\/media\/product-images\/[^/?#]+)\/(?:\d+\/)?([^/?#]+)\.avif$/,
+    "$1/jpeg/$2.jpg",
+  );
 }
